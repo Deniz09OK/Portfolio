@@ -86,6 +86,59 @@ test.describe('HTB invite-code challenge (fr)', () => {
     }
   })
 
+  test('direct access: a visible secondary button after the code field on desktop, before it on mobile, with no auto-focus on mobile', async ({ page }) => {
+    // The 920 px threshold and hintMobile are unchanged: only what sits on each side of it is checked here.
+    const layout = () =>
+      page.evaluate(() => {
+        const fast = document.querySelector('.htb-terminal-fast') as HTMLElement
+        const input = document.querySelector('#htbCode') as HTMLElement
+        const f = fast.getBoundingClientRect()
+        const i = input.getBoundingClientRect()
+        return {
+          beforeInDom: !!(fast.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING),
+          above: f.bottom <= i.top + 1,
+          height: f.height,
+          width: f.width,
+          overflows: fast.scrollWidth > fast.clientWidth,
+          bg: getComputedStyle(fast).backgroundColor,
+          inputFocused: document.activeElement === input,
+        }
+      })
+
+    for (const [width, mobile] of [[1280, false], [921, false], [920, true], [390, true], [320, true]] as const) {
+      await page.setViewportSize({ width, height: 800 })
+      await openLocked(page, '/')
+      await firstCard(page).click()
+      const dialog = page.getByRole('dialog', { name: t.restrictedTitle, exact: true })
+      await expect(dialog).toBeVisible()
+      await expect(dialog.getByRole('button', { name: t.fastUnlock })).toBeVisible()
+      await expect(dialog.locator('.htb-terminal-hint')).toHaveText(mobile ? t.hintMobile : t.hint)
+      const l = await layout()
+      const where = `${width}px`
+      expect(l.beforeInDom, `${where}: order in the page`).toBe(mobile)
+      expect(l.above, `${where}: order on screen`).toBe(mobile)
+      expect(l.inputFocused, `${where}: code field auto-focus`).toBe(!mobile)
+      expect(l.bg, `${where}: filled button`).not.toBe('rgba(0, 0, 0, 0)')
+      expect(l.height, `${where}: tap target, single line (44 px, minus sub-pixel rounding)`).toBeGreaterThanOrEqual(43.5)
+      expect(l.height, `${where}: label stays on one line`).toBeLessThan(60)
+      expect(l.overflows, `${where}: no overflow`).toBe(false)
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+    }
+  })
+
+  for (const [path, lang] of PAGES) {
+    test(`the direct-access label fits on one line at 390 px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 })
+      await openLocked(page, path)
+      await firstCard(page).click()
+      const button = page.locator('.htb-terminal-fast')
+      await expect(button).toHaveText(portfolio[lang].htb.challenge.fastUnlock)
+      const height = (await button.boundingBox())!.height
+      expect(height, 'one line (44 px tap target), no need for the short variant').toBeLessThan(60)
+    })
+  }
+
   test('the console riddle leads to the real code, which unlocks every box and opens the one that was clicked', async ({ page }) => {
     const apiCalls = watchScoreboardCalls(page)
     const errors = await openLocked(page, '/')

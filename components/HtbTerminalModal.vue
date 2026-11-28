@@ -95,7 +95,9 @@ watch(
     // ait besoin de la refermer et la rouvrir.
     startLiveTimer()
     await nextTick()
-    codeInput.value?.focus()
+    // Pas de focus automatique en dessous du seuil mobile : il ouvrirait le clavier virtuel sur le champ et
+    // masquerait le bouton d'accès direct. Le dialogue reçoit alors le focus (voir ArenaModal).
+    if (!isMobile.value) codeInput.value?.focus()
   },
 )
 onBeforeUnmount(stopLiveTimer)
@@ -187,13 +189,16 @@ function entryDate(iso: string) {
         <p class="htb-terminal-hint">{{ hintText }}</p>
         <p v-if="liveElapsed > 0" class="htb-terminal-chrono" role="status">{{ elapsedLabel }}</p>
 
+        <!-- Sous le seuil mobile, l'accès direct passe avant le champ de code (l'indice pointe déjà vers lui). -->
+        <button v-if="isMobile" type="button" class="htb-terminal-fast" @click="fastUnlock">{{ t.fastUnlock }}</button>
+
         <form class="htb-terminal-form" @submit.prevent="submitCode">
           <label class="htb-terminal-label" for="htbCode">{{ t.codeLabel }}</label>
           <div class="htb-terminal-row">
             <input
               id="htbCode"
               ref="codeInput"
-              data-autofocus
+              :data-autofocus="isMobile ? undefined : ''"
               v-model="code"
               type="text"
               autocomplete="off"
@@ -210,7 +215,7 @@ function entryDate(iso: string) {
           <p id="htbCodeError" class="htb-terminal-error" role="alert">{{ codeInvalid ? t.invalidCode : '' }}</p>
         </form>
 
-        <button type="button" class="htb-terminal-fast" @click="fastUnlock">{{ t.fastUnlock }}</button>
+        <button v-if="!isMobile" type="button" class="htb-terminal-fast" @click="fastUnlock">{{ t.fastUnlock }}</button>
       </template>
 
       <template v-else>
