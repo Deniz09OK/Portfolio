@@ -94,11 +94,11 @@ test.describe('certifications : données', () => {
       expect(i.name.trim(), 'nom').not.toBe('')
       expect(VERIFY_URLS.some((re) => re.test(i.url)), `lien de ${i.name}`).toBe(true)
     }
-    // Dates exactes : seulement celles relevées sur les pages de vérification ; « Building with the Claude API » reste sans date.
+    // Dates exactes : seulement celles relevées sur les pages de vérification .
     expect(Object.fromEntries(ITEMS.map((i) => [i.name, i.date ?? null]))).toEqual({
       'Pentest in a Nutshell': null,
       'Claude Code 101': '19/11/2026',
-      'Building with the Claude API': null,
+      'Building with the Claude API': '23/11/2026',
       'Introduction to Model Context Protocol': '23/11/2026',
     })
     for (const i of ITEMS) if (i.date) expect(i.date, `date de ${i.name}`).toMatch(/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/20\d{2}$/)
