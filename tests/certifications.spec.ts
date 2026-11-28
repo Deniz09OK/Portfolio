@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { portfolio } from '../data/portfolio'
+import { CERTS } from '../data/certs'
 
 const LANGS = ['fr', 'en', 'tr'] as const
 type Lang = (typeof LANGS)[number]
@@ -11,8 +12,8 @@ const VERIFY_URLS = [
   /^https:\/\/academy\.claude\.com\/verify\/[0-9a-f]{32}$/,
   /^https:\/\/academy\.hackthebox\.com\/achievement\/badge\/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,
 ]
-/** Largeur (px) en dessous de laquelle les cartes passent sur une colonne (assets/css/career.css). */
-const BREAKPOINT = 880
+/** Tous les badges vérifiables, à plat (une carte peut en regrouper plusieurs). */
+const ITEMS = CERTS.flatMap((c) => c.items)
 
 /** Téléphone, tablette (portrait et paysage) et ordinateur, quel que soit le projet Playwright qui exécute le test. */
 const VIEWPORTS = [
@@ -53,34 +54,47 @@ async function waitRevealed(page: Page) {
 }
 
 test.describe('certifications : données', () => {
-  test('quatre badges (3 IA, 1 cyber), mêmes données dans toutes les langues', () => {
-    const fr = portfolio.fr.certs
-    expect(fr).toHaveLength(4)
-    expect(fr.filter((c) => c.track === 'ai')).toHaveLength(3)
-    expect(fr.filter((c) => c.track === 'cyber')).toHaveLength(1)
-    expect(fr.map((c) => c.track), 'les badges IA précèdent les badges cyber').toEqual(['ai', 'ai', 'ai', 'cyber'])
+  test('deux cartes (cyber puis IA), une seule source de données pour les trois langues', () => {
+    expect(CERTS).toHaveLength(2)
+    expect(ITEMS).toHaveLength(4)
+    expect(CERTS.map((c) => c.track), 'la piste cyber précède la piste IA').toEqual(['cyber', 'ai'])
+    expect(CERTS[0].items.map((i) => i.name), 'le badge HTB est en tête').toEqual(['Pentest in a Nutshell'])
+    expect(CERTS[1].items, 'les trois cours Anthropic sont regroupés sur une carte').toHaveLength(3)
+    expect(CERTS.every((c) => c.kind === 'completion'), 'ce sont des badges de fin de cours').toBe(true)
+    expect(CERTS[0].handle, 'pseudo HTB affiché près du badge HTB').toBe('Sorouto')
     for (const lang of LANGS) {
-      const { certs, career } = portfolio[lang]
-      expect(certs, `${lang} : mêmes badges que le français`).toEqual(fr)
+      const { career } = portfolio[lang]
+      expect(Object.keys(portfolio[lang]), `${lang} : pas de copie des badges`).not.toContain('certs')
       expect(career.certsLabel.trim(), `${lang} : titre du bloc`).not.toBe('')
       expect(career.certsVerify.trim(), `${lang} : libellé du lien`).not.toBe('')
+      expect(career.certsNewTab.trim(), `${lang} : mention nouvel onglet`).not.toBe('')
+      expect(career.certsHandle.trim(), `${lang} : libellé du pseudo`).not.toBe('')
       expect(career.certsTracks.ai.trim(), `${lang} : titre du groupe IA`).not.toBe('')
       expect(career.certsTracks.cyber.trim(), `${lang} : titre du groupe cyber`).not.toBe('')
+      expect(career.certsKinds.completion.trim(), `${lang} : étiquette fin de cours`).not.toBe('')
+      expect(career.certsKinds.exam.trim(), `${lang} : étiquette examen`).not.toBe('')
+      for (const c of CERTS) expect(career.certsNotes[c.id]?.trim(), `${lang} : ligne de contexte de ${c.id}`).toBeTruthy()
     }
-    expect(new Set(LANGS.map((l) => portfolio[l].career.certsLabel)).size, 'titre traduit').toBe(3)
-    expect(new Set(LANGS.map((l) => portfolio[l].career.certsVerify)).size, 'lien traduit').toBe(3)
+    for (const key of ['certsLabel', 'certsVerify', 'certsNewTab', 'certsHandle'] as const) {
+      expect(new Set(LANGS.map((l) => portfolio[l].career[key])).size, `${key} traduit`).toBe(3)
+    }
+    expect(portfolio.fr.career.certsKinds.completion).toBe('Fin de cours')
+    expect(new Set(LANGS.map((l) => portfolio[l].career.certsKinds.completion)).size, 'étiquette traduite').toBe(3)
   })
 
-  test('chaque badge a un nom, un organisme, une date MM/AAAA et un lien de vérification unique', () => {
-    const certs = portfolio.fr.certs
-    for (const c of certs) {
-      expect(c.name.trim(), 'nom').not.toBe('')
-      expect(c.issuer.trim(), `organisme de ${c.name}`).not.toBe('')
-      expect(c.year, `date de ${c.name}`).toMatch(/^(0[1-9]|1[0-2])\/20\d{2}$/)
-      expect(VERIFY_URLS.some((re) => re.test(c.url)), `lien de ${c.name}`).toBe(true)
+  test('chaque carte a un organisme, une date MM/AAAA, un id unique ; chaque badge un nom et un lien de vérification unique', () => {
+    for (const c of CERTS) {
+      expect(c.issuer.trim(), `organisme de ${c.id}`).not.toBe('')
+      expect(c.year, `date de ${c.id}`).toMatch(/^(0[1-9]|1[0-2])\/20\d{2}$/)
+      expect(['completion', 'exam']).toContain(c.kind)
     }
-    expect(new Set(certs.map((c) => c.url)).size, 'liens uniques').toBe(certs.length)
-    expect(new Set(certs.map((c) => c.name)).size, 'noms uniques').toBe(certs.length)
+    expect(new Set(CERTS.map((c) => c.id)).size, 'ids uniques').toBe(CERTS.length)
+    for (const i of ITEMS) {
+      expect(i.name.trim(), 'nom').not.toBe('')
+      expect(VERIFY_URLS.some((re) => re.test(i.url)), `lien de ${i.name}`).toBe(true)
+    }
+    expect(new Set(ITEMS.map((i) => i.url)).size, 'liens uniques').toBe(ITEMS.length)
+    expect(new Set(ITEMS.map((i) => i.name)).size, 'noms uniques').toBe(ITEMS.length)
   })
 })
 
@@ -90,7 +104,9 @@ test.describe('certifications : entrée de menu', () => {
       expect(portfolio[lang].nav.certs.trim(), `${lang} : libellé`).not.toBe('')
       expect(portfolio[lang].nav.certsSub.trim(), `${lang} : sous-titre`).not.toBe('')
     }
-    expect(new Set(LANGS.map((l) => portfolio[l].nav.certs)).size, 'libellé traduit').toBe(3)
+    // « Badges » est identique en français et en anglais : la traduction se vérifie sur le sous-titre.
+    expect(new Set(LANGS.map((l) => portfolio[l].nav.certsSub)).size, 'sous-titre traduit').toBe(3)
+    expect(portfolio.tr.nav.certs, 'libellé turc').not.toBe(portfolio.fr.nav.certs)
 
     await page.goto('/')
     // Burger ouvert quand la barre desktop est masquée (<= 1319 px), sinon lien direct de la barre.
@@ -107,18 +123,22 @@ test.describe('certifications : entrée de menu', () => {
 for (const lang of LANGS) {
   test(`affiche les certifications en ${lang.toUpperCase()} sans erreur`, async ({ page }) => {
     const errors = await openCerts(page, lang)
-    const { certs, career } = portfolio[lang]
+    const { career } = portfolio[lang]
 
     await expect(page.locator('.certs h3')).toHaveText(career.certsLabel)
-    await expect(page.locator('.certs-track')).toHaveText([career.certsTracks.ai, career.certsTracks.cyber])
+    await expect(page.locator('.certs-track')).toHaveText([career.certsTracks.cyber, career.certsTracks.ai])
     const cards = page.locator('.cert')
-    await expect(cards).toHaveCount(certs.length)
+    await expect(cards).toHaveCount(CERTS.length)
 
-    for (const [i, c] of certs.entries()) {
+    for (const [i, c] of CERTS.entries()) {
       const card = cards.nth(i)
       await expect(card).toContainText(c.year)
       await expect(card).toContainText(c.issuer)
-      await expect(card).toContainText(c.name)
+      await expect(card.locator('.cert-kind')).toHaveText(career.certsKinds[c.kind])
+      await expect(card.locator('.cert-note')).toHaveText(career.certsNotes[c.id])
+      for (const it of c.items) await expect(card).toContainText(it.name)
+      if (c.handle) await expect(card.locator('.cert-handle')).toHaveText(`${career.certsHandle} : ${c.handle}`)
+      else await expect(card.locator('.cert-handle')).toHaveCount(0)
       await expect(card).toBeVisible()
     }
     await waitRevealed(page)
@@ -128,10 +148,10 @@ for (const lang of LANGS) {
 
   test(`liens de vérification en ${lang.toUpperCase()} : nom accessible, nouvel onglet sûr`, async ({ page }) => {
     await openCerts(page, lang)
-    const { certs, career } = portfolio[lang]
+    const { career } = portfolio[lang]
 
-    for (const c of certs) {
-      const link = page.getByRole('link', { name: `${career.certsVerify} : ${c.name}` })
+    for (const c of ITEMS) {
+      const link = page.getByRole('link', { name: `${career.certsVerify} : ${c.name} ${career.certsNewTab}`, exact: true })
       await expect(link, c.name).toHaveCount(1)
       await expect(link).toHaveAttribute('href', c.url)
       await expect(link).toHaveAttribute('target', '_blank')
@@ -147,35 +167,22 @@ test.describe('certifications : mise en page sur tous les écrans', () => {
       await openCerts(page)
       await waitRevealed(page)
 
-      // Groupe IA : trois cartes. Le groupe cyber (une carte) vient dessous.
-      const boxes = await Promise.all(
-        (await page.locator('.certs-group').first().locator('.cert').all()).map((c) => c.boundingBox()),
-      )
-      expect(boxes.every((b) => b !== null), 'les trois cartes IA sont rendues').toBe(true)
-      expect(boxes).toHaveLength(3)
-      const [a, b, c] = boxes as NonNullable<(typeof boxes)[number]>[]
-      const cyber = await page.locator('.certs-group').last().locator('.cert').boundingBox()
+      // Groupe cyber (une carte) en premier, groupe IA (une carte regroupant trois cours) dessous.
+      const cyber = await page.locator('.certs-group').first().locator('.cert').boundingBox()
+      const ai = await page.locator('.certs-group').last().locator('.cert').boundingBox()
       expect(cyber, 'la carte cyber est rendue').not.toBeNull()
-      expect(cyber!.y, 'la carte cyber est sous le groupe IA').toBeGreaterThanOrEqual(Math.max(a.y + a.height, c.y + c.height) - 1)
-      expect(cyber!.x + cyber!.width, 'la carte cyber ne dépasse pas à droite').toBeLessThanOrEqual(v.width)
-
-      if (v.width > BREAKPOINT) {
-        // Trois colonnes : même ligne, de gauche à droite.
-        expect(Math.abs(a.y - b.y), 'cartes alignées sur une ligne').toBeLessThan(2)
-        expect(Math.abs(b.y - c.y)).toBeLessThan(2)
-        expect(a.x).toBeLessThan(b.x)
-        expect(b.x).toBeLessThan(c.x)
-      } else {
-        // Une colonne : mêmes x, de haut en bas, sans chevauchement.
-        expect(Math.abs(a.x - b.x), 'cartes empilées').toBeLessThan(2)
-        expect(Math.abs(b.x - c.x)).toBeLessThan(2)
-        expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1)
-        expect(b.y + b.height).toBeLessThanOrEqual(c.y + 1)
-      }
-      for (const box of [a, b, c]) {
+      expect(ai, 'la carte IA est rendue').not.toBeNull()
+      expect(ai!.y, 'la carte IA est sous la carte cyber').toBeGreaterThanOrEqual(cyber!.y + cyber!.height - 1)
+      for (const box of [cyber!, ai!]) {
         expect(box.x, 'ne dépasse pas à gauche').toBeGreaterThanOrEqual(0)
         expect(box.x + box.width, 'ne dépasse pas à droite').toBeLessThanOrEqual(v.width)
       }
+      // Les trois cours Anthropic sont empilés dans leur carte, sans chevauchement.
+      const rows = await Promise.all((await page.locator('.certs-group').last().locator('.cert-item').all()).map((r) => r.boundingBox()))
+      expect(rows).toHaveLength(3)
+      const [r1, r2, r3] = rows as NonNullable<(typeof rows)[number]>[]
+      expect(r1.y + r1.height).toBeLessThanOrEqual(r2.y + 1)
+      expect(r2.y + r2.height).toBeLessThanOrEqual(r3.y + 1)
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow, 'aucun défilement horizontal de la page').toBeLessThanOrEqual(1)
@@ -202,7 +209,7 @@ test.describe('certifications : accessibilité et usage au doigt ou au clavier',
     const min = isMobile ? 44 : 24
     for (const link of await page.locator('.cert-link').all()) {
       const box = await link.boundingBox()
-      expect(box?.height, await link.getAttribute('aria-label') ?? '').toBeGreaterThanOrEqual(min)
+      expect(box?.height, (await link.textContent())?.trim() ?? '').toBeGreaterThanOrEqual(min)
     }
   })
 
@@ -210,7 +217,7 @@ test.describe('certifications : accessibilité et usage au doigt ou au clavier',
     await openCerts(page)
     await waitRevealed(page)
     const links = await page.locator('.cert-link').all()
-    expect(links).toHaveLength(portfolio.fr.certs.length)
+    expect(links).toHaveLength(ITEMS.length)
     for (const link of links) {
       await link.focus()
       await expect(link).toBeFocused()
