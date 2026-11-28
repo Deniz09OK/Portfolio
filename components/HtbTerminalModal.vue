@@ -184,10 +184,14 @@ function entryDate(iso: string) {
     @close="emit('close', phase === 'granted')"
   >
     <div class="htb-terminal">
+      <!-- The only live region for the time: always in the page (a region created together with its text is
+           often not announced), empty until access is granted, then filled once with the final time. -->
+      <p class="visually-hidden" role="status">{{ phase === 'granted' ? `${t.elapsedLabel} ${elapsedLabel}` : '' }}</p>
       <template v-if="phase === 'locked'">
         <h3 id="htbTerminalTitle" class="htb-terminal-head">{{ t.restrictedTitle }}</h3>
         <p class="htb-terminal-hint">{{ hintText }}</p>
-        <p v-if="liveElapsed > 0" class="htb-terminal-chrono" role="status">{{ elapsedLabel }}</p>
+        <!-- Running chrono: aria-hidden, it changes ten times a second and must never be announced. -->
+        <p v-if="liveElapsed > 0" class="htb-terminal-chrono" aria-hidden="true">{{ elapsedLabel }}</p>
 
         <!-- Sous le seuil mobile, l'accès direct passe avant le champ de code (l'indice pointe déjà vers lui). -->
         <button v-if="isMobile" type="button" class="htb-terminal-fast" @click="fastUnlock">{{ t.fastUnlock }}</button>

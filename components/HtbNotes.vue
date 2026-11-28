@@ -18,13 +18,24 @@ const { unlocked, reset } = useHtbUnlock()
 const intro = computed(() => challenge.value.intro.replace('{fastUnlock}', challenge.value.fastUnlock))
 
 const active = ref<number | null>(null)
+// The card the visitor clicked. A note opened from the terminal is not opened from the card itself: the dialog
+// frame would remember an element of the terminal, which is gone by then, so the focus is given back by hand.
+let originCard: HTMLElement | null = null
+function restoreFocus() {
+  const card = originCard
+  originCard = null
+  nextTick(() => {
+    if (card?.isConnected) card.focus()
+  })
+}
 const note = computed(() => (active.value === null ? null : notes.value.notes[active.value] ?? null))
 
 // A locked click opens the terminal instead of the note; the note itself opens once the terminal closes
 // (after a successful code, or the recruiter's fast-unlock), so only one modal is ever on screen at a time.
 const terminalOpen = ref(false)
 const pendingIndex = ref<number | null>(null)
-function openNote(i: number) {
+function openNote(i: number, e?: Event) {
+  originCard = e?.currentTarget instanceof HTMLElement ? e.currentTarget : null
   if (!unlocked.value) {
     pendingIndex.value = i
     terminalOpen.value = true
@@ -38,8 +49,14 @@ function onTerminalClose(granted?: boolean) {
   // recruiter's fast-unlock) — dismissing the restricted terminal with Escape or the backdrop must not open it.
   if (pendingIndex.value !== null && granted) {
     active.value = pendingIndex.value
+  } else {
+    originCard = null
   }
   pendingIndex.value = null
+}
+function onNoteClose() {
+  active.value = null
+  restoreFocus()
 }
 
 
@@ -79,7 +96,7 @@ const sections = computed<(CaseStudySection | CaseStudyListSection)[]>(() => {
 
     <ul v-reveal class="htb-notes-grid">
       <li v-for="(n, i) in notes.notes" :key="n.id">
-        <button type="button" class="htb-tile htb-note-card" aria-haspopup="dialog" @click="openNote(i)">
+        <button type="button" class="htb-tile htb-note-card" aria-haspopup="dialog" @click="openNote(i, $event)">
           <span class="htb-name htb-note-box" lang="en">{{ n.box }}</span>
           <span class="htb-note-meta">
             <span v-if="n.difficulty" class="htb-diff" :class="diffClass(n.difficulty)" lang="en">{{ n.difficulty }}</span>
@@ -101,7 +118,7 @@ const sections = computed<(CaseStudySection | CaseStudyListSection)[]>(() => {
       labelledby="htbNoteModalTitle"
       :close-label="notes.closeLabel"
       root-class="htb-note-modal"
-      @close="active = null"
+      @close="onNoteClose"
     >
       <template v-if="note">
         <div class="off-modal-meta">
