@@ -86,8 +86,10 @@ test.describe('HTB invite-code challenge (fr)', () => {
     }
   })
 
-  test('direct access: a visible secondary button after the code field on desktop, before it on mobile, with no auto-focus on mobile', async ({ page }) => {
-    // The 920 px threshold and hintMobile are unchanged: only what sits on each side of it is checked here.
+  // One test per width (each with its own timeout): a loop over the widths in one test exceeds 30 s on WebKit.
+  // The 920 px threshold and hintMobile are unchanged: only what sits on each side of it is checked here.
+  for (const [width, mobile] of [[1280, false], [921, false], [920, true], [390, true], [320, true]] as const) {
+    test(`direct access at ${width} px: visible secondary button, ${mobile ? 'before' : 'after'} the code field, ${mobile ? 'no ' : ''}auto-focus`, async ({ page }) => {
     const layout = () =>
       page.evaluate(() => {
         const fast = document.querySelector('.htb-terminal-fast') as HTMLElement
@@ -97,7 +99,7 @@ test.describe('HTB invite-code challenge (fr)', () => {
         return {
           beforeInDom: !!(fast.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING),
           above: f.bottom <= i.top + 1,
-          height: f.height,
+          height: fast.offsetHeight, // layout height: getBoundingClientRect() is scaled by the open animation
           width: f.width,
           overflows: fast.scrollWidth > fast.clientWidth,
           bg: getComputedStyle(fast).backgroundColor,
@@ -105,7 +107,6 @@ test.describe('HTB invite-code challenge (fr)', () => {
         }
       })
 
-    for (const [width, mobile] of [[1280, false], [921, false], [920, true], [390, true], [320, true]] as const) {
       await page.setViewportSize({ width, height: 800 })
       await openLocked(page, '/')
       await firstCard(page).click()
@@ -119,13 +120,11 @@ test.describe('HTB invite-code challenge (fr)', () => {
       expect(l.above, `${where}: order on screen`).toBe(mobile)
       expect(l.inputFocused, `${where}: code field auto-focus`).toBe(!mobile)
       expect(l.bg, `${where}: filled button`).not.toBe('rgba(0, 0, 0, 0)')
-      expect(l.height, `${where}: tap target, single line (44 px, minus sub-pixel rounding)`).toBeGreaterThanOrEqual(43.5)
+      expect(l.height, `${where}: tap target, single line`).toBeGreaterThanOrEqual(44)
       expect(l.height, `${where}: label stays on one line`).toBeLessThan(60)
       expect(l.overflows, `${where}: no overflow`).toBe(false)
-      await page.keyboard.press('Escape')
-      await expect(dialog).toBeHidden()
-    }
-  })
+    })
+  }
 
   for (const [path, lang] of PAGES) {
     test(`the direct-access label fits on one line at 390 px (${lang})`, async ({ page }) => {
