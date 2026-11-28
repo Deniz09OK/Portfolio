@@ -133,22 +133,43 @@ export interface CareerContent {
   certsLabel: string
   /** Sub-headings splitting the certifications by track. */
   certsTracks: Record<CertTrack, string>
-  /** Label of the link to the public verification page of a certification. */
+  /** Label of the link to the public verification page of a badge. */
   certsVerify: string
+  /** Label of the badge type shown on each card. */
+  certsKinds: Record<CertKind, string>
+  /** Label before the Hack The Box handle the badge was issued to. */
+  certsHandle: string
+  /** Screen-reader suffix for links opening in a new tab, e.g. `(nouvel onglet)`. */
+  certsNewTab: string
+  /** One line of context per card, taken from the public verification pages only. */
+  certsNotes: Record<string, string>
 }
 
 /** Group a certification is displayed under. */
 export type CertTrack = 'ai' | 'cyber'
 
-/** A certification or badge, verifiable online. Names stay in English, as issued. */
-export interface CertItem {
-  /** Issue date, `MM/YYYY`. */
-  year: string
+/** What the badge certifies: a finished course, or a passed exam. */
+export type CertKind = 'completion' | 'exam'
+
+/** One verifiable badge inside a card. Names stay in English, as issued. */
+export interface CertEntry {
   name: string
-  issuer: string
-  track: CertTrack
   /** Public verification page of the badge. */
   url: string
+}
+
+/** A card of the badges block: one issuer, one or several verifiable badges. Same data in every language. */
+export interface CertCard {
+  /** Key of the translated context line (`career.certsNotes`). */
+  id: string
+  track: CertTrack
+  kind: CertKind
+  issuer: string
+  /** Issue date, `MM/YYYY`. */
+  year: string
+  /** Hack The Box handle the badge was issued to, when the verification page shows one. */
+  handle?: string
+  items: CertEntry[]
 }
 
 export interface EduItem {
@@ -433,7 +454,6 @@ export interface LocaleContent {
   career: CareerContent
   edu: EduItem[]
   exp: ExpItem[]
-  certs: CertItem[]
   drills: DrillsContent
   htb: HtbContent
   thm: ThmContent

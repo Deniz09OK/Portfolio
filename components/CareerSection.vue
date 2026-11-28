@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import { CERTS } from '~/data/certs'
 const content = usePortfolio()
 const career = computed(() => content.value.career)
 const edu = computed(() => content.value.edu)
 const exp = computed(() => content.value.exp)
-const TRACKS = ['ai', 'cyber'] as const
+// Cyber d'abord : c'est la piste visée (alternance cyber / cloud). L'ordre des cartes est celui de data/certs.ts.
+const TRACKS = ['cyber', 'ai'] as const
 const certGroups = computed(() =>
   TRACKS.map((track) => ({
     track,
     label: career.value.certsTracks[track],
-    items: content.value.certs.filter((c) => c.track === track),
+    items: CERTS.filter((c) => c.track === track),
   })).filter((g) => g.items.length > 0),
 )
 </script>
@@ -59,17 +61,20 @@ const certGroups = computed(() =>
         <section v-for="g in certGroups" :key="g.track" class="certs-group" :aria-labelledby="`certs-${g.track}`">
           <h4 :id="`certs-${g.track}`" class="certs-track">{{ g.label }}</h4>
           <ul class="certs-list">
-            <li v-for="c in g.items" :key="c.url" v-reveal class="cert">
+            <li v-for="c in g.items" :key="c.id" v-reveal class="cert">
               <div class="timeline-year">{{ c.year }}</div>
               <div class="timeline-school">{{ c.issuer }}</div>
-              <div class="timeline-title">{{ c.name }}</div>
-              <a
-                class="cert-link"
-                :href="c.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                :aria-label="`${career.certsVerify} : ${c.name}`"
-              >{{ career.certsVerify }} <span aria-hidden="true">↗</span></a>
+              <div class="cert-kind">{{ career.certsKinds[c.kind] }}</div>
+              <ul class="cert-items">
+                <li v-for="it in c.items" :key="it.url" class="cert-item">
+                  <span class="timeline-title">{{ it.name }}</span>
+                  <a class="cert-link" :href="it.url" target="_blank" rel="noopener noreferrer">
+                    {{ career.certsVerify }}<span class="visually-hidden"> : {{ it.name }} {{ career.certsNewTab }}</span> <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              </ul>
+              <div v-if="c.handle" class="cert-handle">{{ career.certsHandle }} : <strong>{{ c.handle }}</strong></div>
+              <p class="cert-note">{{ career.certsNotes[c.id] }}</p>
             </li>
           </ul>
         </section>
