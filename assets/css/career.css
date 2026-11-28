@@ -123,6 +123,7 @@
 }
 .cert-items { list-style: none; display: grid; gap: 2px; }
 .cert-item { display: grid; gap: 0; }
+.cert-date { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; color: var(--muted); }
 .cert-handle, .cert-note { font-size: 14px; color: var(--muted); }
 .cert-handle { margin-top: 4px; }
 .cert-handle strong { color: var(--ink); font-weight: 700; }

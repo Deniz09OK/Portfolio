@@ -2,7 +2,7 @@ import type { Portfolio } from '~/types/portfolio'
 
 export const portfolio: Portfolio = {
   fr: {
-    nav: { roster: "Fiche", matches: "Card de la saison", career: "Saisons jouées", certs: "Badges", certsSub: "Formations", drills: "Entraînement quotidien", htb: "Labs cyber", htbSub: "HTB & TryHackMe", off: "Hors du clavier", languages: "Trois langues", contact: "Sifflet final" },
+    nav: { roster: "Fiche", matches: "Card de la saison", career: "Saisons jouées", certs: "Trophées", certsSub: "Formations", drills: "Entraînement quotidien", htb: "Labs cyber", htbSub: "HTB & TryHackMe", off: "Hors du clavier", languages: "Trois langues", contact: "Sifflet final" },
     sectionLabels: { roster: "Profil", matches: "Projets", career: "Parcours", drills: "Compétences", htb: "Hack The Box", thm: "TryHackMe", off: "Centres d'intérêt", languages: "Langues", contact: "Contact" },
     a11y: { navPrimary: "Navigation principale", navMobile: "Navigation mobile", language: "Langue", theme: "Thème clair", menu: "Menu", legend: "Légende", backToTop: "Remonter en haut de page", skipToContent: "Aller au contenu" },
     ticker: ["ALTERNANCE CYBER & DEV WEB", "·", "DISPONIBLE IMMÉDIATEMENT", "·", "GRAND EST & LUXEMBOURG", "·", "MSc CYBERSÉCURITÉ & CLOUD", "·", "EPITECH NANCY", "·", "TRILINGUE FR/EN/TR", "·", "OUVERT AUX OPPORTUNITÉS", "·", "LIVE", "·", "PORTFOLIO 2026", "·"],
@@ -77,7 +77,6 @@ export const portfolio: Portfolio = {
       certsHandle: "Pseudo HTB",
       certsNewTab: "(nouvel onglet)",
       certsNotes: {
-        "htb-academy": "Module « Pentest in a Nutshell » terminé le 26 novembre 2026 sur HTB Academy.",
         "anthropic-academy": "Trois cours en ligne de l’Anthropic Academy, un badge de fin de cours pour chacun, délivrés en novembre 2026."
       }
     },
@@ -478,7 +477,7 @@ export const portfolio: Portfolio = {
   },
 
   en: {
-    nav: { roster: "Roster", matches: "Season card", career: "Seasons played", certs: "Badges", certsSub: "Courses", drills: "Daily training", htb: "Cyber labs", htbSub: "HTB & TryHackMe", off: "Off the keyboard", languages: "Three languages", contact: "Final whistle" },
+    nav: { roster: "Roster", matches: "Season card", career: "Seasons played", certs: "Trophies", certsSub: "Courses", drills: "Daily training", htb: "Cyber labs", htbSub: "HTB & TryHackMe", off: "Off the keyboard", languages: "Three languages", contact: "Final whistle" },
     sectionLabels: { roster: "Profile", matches: "Projects", career: "Experience", drills: "Skills", htb: "Hack The Box", thm: "TryHackMe", off: "Interests", languages: "Languages", contact: "Contact" },
     a11y: { navPrimary: "Primary navigation", navMobile: "Mobile navigation", language: "Language", theme: "Light theme", menu: "Menu", legend: "Legend", backToTop: "Back to top", skipToContent: "Skip to content" },
     ticker: ["CYBER & WEB DEV APPRENTICESHIP", "·", "AVAILABLE NOW", "·", "GRAND EST & LUXEMBOURG", "·", "MSc CYBERSECURITY & CLOUD", "·", "EPITECH NANCY", "·", "TRILINGUAL FR/EN/TR", "·", "OPEN TO WORK", "·", "LIVE", "·", "PORTFOLIO 2026", "·"],
@@ -538,7 +537,7 @@ export const portfolio: Portfolio = {
       { idx: "10", name: "Popeye", kanji: "船団", type: "Containerisation", stack: "DOCKER · FLASK · NODE.JS · POSTGRESQL", year: "2025", opponent: "WEB MONOLITH", verdict: "MODULAR ARCHITECTURE", desc: "Docker containerisation project. Full web application in a microservices architecture, with inter-service communication and persistence.", link: "https://github.com/Deniz09OK/Popeye", archived: true },
       { idx: "11", name: "EpiQuest", kanji: "冒険", type: "2D video game", stack: "JAVA · LIBGDX · GAMEDEV", year: "2024", opponent: "EMPTY ENGINE", verdict: "PLAYABLE ADVENTURE", desc: "2D adventure game built with Java and LibGDX. Combat system, dialogues, progression. Team project.", link: "https://github.com/Deniz09OK/Projet-Jeu-Java", archived: true }
     ],
-    career: { title: "Seasons played", eduLabel: "ACADEMY", expLabel: "FIELD", certsLabel: "COURSE BADGES", certsTracks: { ai: "ARTIFICIAL INTELLIGENCE", cyber: "CYBERSECURITY" }, certsVerify: "Verify badge", certsKinds: { completion: "Course completion", exam: "Exam" }, certsHandle: "HTB handle", certsNewTab: "(new tab)", certsNotes: { "htb-academy": "Module “Pentest in a Nutshell” completed on 26 November 2026 on HTB Academy.", "anthropic-academy": "Three online Anthropic Academy courses, one course-completion badge for each, issued in November 2026." } },
+    career: { title: "Seasons played", eduLabel: "ACADEMY", expLabel: "FIELD", certsLabel: "COURSE BADGES", certsTracks: { ai: "ARTIFICIAL INTELLIGENCE", cyber: "CYBERSECURITY" }, certsVerify: "Verify badge", certsKinds: { completion: "Course completion", exam: "Exam" }, certsHandle: "HTB handle", certsNewTab: "(new tab)", certsNotes: { "anthropic-academy": "Three online Anthropic Academy courses, one course-completion badge for each, issued in November 2026." } },
     edu: [
       { year: "09/2024 — 09/2027", school: "EPITECH NANCY", title: "MSc Pro — Cybersecurity & Cloud", desc: "Active pedagogy · Debian/OpenBSD/FreeBSD · Offensive & defensive security", current: true },
       { year: "09/2020 — 07/2022", school: "CHARLES DE FOUCAULD", title: "BTS SNIR", desc: "C/C++, Python · VLAN, routing, subnets · Mageia" },
@@ -931,7 +930,7 @@ export const portfolio: Portfolio = {
   },
 
   tr: {
-    nav: { roster: "Kadro", matches: "Sezon kartı", career: "Oynanan sezonlar", certs: "Rozetler", certsSub: "Eğitimler", drills: "Günlük antrenman", htb: "Siber lab'lar", htbSub: "HTB & TryHackMe", off: "Klavyenin dışında", languages: "Üç dil", contact: "Son düdük" },
+    nav: { roster: "Kadro", matches: "Sezon kartı", career: "Oynanan sezonlar", certs: "Kupalar", certsSub: "Eğitimler", drills: "Günlük antrenman", htb: "Siber lab'lar", htbSub: "HTB & TryHackMe", off: "Klavyenin dışında", languages: "Üç dil", contact: "Son düdük" },
     sectionLabels: { roster: "Profil", matches: "Projeler", career: "Deneyim", drills: "Yetenekler", htb: "Hack The Box", thm: "TryHackMe", off: "İlgi Alanları", languages: "Diller", contact: "İletişim" },
     a11y: { navPrimary: "Ana gezinme", navMobile: "Mobil gezinme", language: "Dil", theme: "Açık tema", menu: "Menü", legend: "Açıklama", backToTop: "Sayfanın başına dön", skipToContent: "İçeriğe geç" },
     ticker: ["SİBER & WEB GELİŞTİRME DÖNÜŞÜMLÜ EĞİTİM", "·", "HEMEN MÜSAİT", "·", "GRAND EST & LÜKSEMBURG", "·", "MSc SİBER GÜVENLİK & BULUT", "·", "EPITECH NANCY", "·", "ÜÇ DİLLİ FR/EN/TR", "·", "YENİ FIRSATLARA AÇIĞIM", "·", "CANLI", "·", "PORTFOLYO 2026", "·"],
@@ -991,7 +990,7 @@ export const portfolio: Portfolio = {
       { idx: "10", name: "Popeye", kanji: "船団", type: "Konteynerleştirme", stack: "DOCKER · FLASK · NODE.JS · POSTGRESQL", year: "2025", opponent: "WEB MONOLİT", verdict: "MODÜLER MİMARİ", desc: "Docker ile konteynerleştirme projesi. Mikroservis mimarisinde tam bir web uygulaması, servisler arası iletişim ve kalıcılık.", link: "https://github.com/Deniz09OK/Popeye", archived: true },
       { idx: "11", name: "EpiQuest", kanji: "冒険", type: "2D video oyunu", stack: "JAVA · LIBGDX · OYUN", year: "2024", opponent: "BOŞ MOTOR", verdict: "OYNANABİLİR MACERA", desc: "Java ve LibGDX ile geliştirilmiş 2D macera oyunu. Savaş sistemi, diyaloglar, ilerleme. Takım projesi.", link: "https://github.com/Deniz09OK/Projet-Jeu-Java", archived: true }
     ],
-    career: { title: "Oynanan sezonlar", eduLabel: "AKADEMİ", expLabel: "SAHA", certsLabel: "EĞİTİM ROZETLERİ", certsTracks: { ai: "YAPAY ZEKÂ", cyber: "SİBER GÜVENLİK" }, certsVerify: "Rozeti doğrula", certsKinds: { completion: "Eğitim tamamlama", exam: "Sınav" }, certsHandle: "HTB kullanıcı adı", certsNewTab: "(yeni sekme)", certsNotes: { "htb-academy": "HTB Academy’de 26 Kasım 2026’da tamamlanan « Pentest in a Nutshell » modülü.", "anthropic-academy": "Anthropic Academy’den üç çevrimiçi eğitim; her biri için bir eğitim tamamlama rozeti, Kasım 2026’da verildi." } },
+    career: { title: "Oynanan sezonlar", eduLabel: "AKADEMİ", expLabel: "SAHA", certsLabel: "EĞİTİM ROZETLERİ", certsTracks: { ai: "YAPAY ZEKÂ", cyber: "SİBER GÜVENLİK" }, certsVerify: "Rozeti doğrula", certsKinds: { completion: "Eğitim tamamlama", exam: "Sınav" }, certsHandle: "HTB kullanıcı adı", certsNewTab: "(yeni sekme)", certsNotes: { "anthropic-academy": "Anthropic Academy’den üç çevrimiçi eğitim; her biri için bir eğitim tamamlama rozeti, Kasım 2026’da verildi." } },
     edu: [
       { year: "09/2024 — 09/2027", school: "EPITECH NANCY", title: "MSc Pro — Siber Güvenlik & Bulut", desc: "Aktif pedagoji · Debian/OpenBSD/FreeBSD · Saldırı & savunma", current: true },
       { year: "09/2020 — 07/2022", school: "CHARLES DE FOUCAULD", title: "BTS SNIR", desc: "C/C++, Python · VLAN, yönlendirme, alt ağlar · Mageia" },

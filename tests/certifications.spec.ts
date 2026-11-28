@@ -73,7 +73,8 @@ test.describe('certifications : données', () => {
       expect(career.certsTracks.cyber.trim(), `${lang} : titre du groupe cyber`).not.toBe('')
       expect(career.certsKinds.completion.trim(), `${lang} : étiquette fin de cours`).not.toBe('')
       expect(career.certsKinds.exam.trim(), `${lang} : étiquette examen`).not.toBe('')
-      for (const c of CERTS) expect(career.certsNotes[c.id]?.trim(), `${lang} : ligne de contexte de ${c.id}`).toBeTruthy()
+      expect(career.certsNotes['anthropic-academy']?.trim(), `${lang} : ligne de contexte Anthropic`).toBeTruthy()
+      expect(career.certsNotes['htb-academy'], `${lang} : pas de ligne de contexte sur la carte HTB`).toBeUndefined()
     }
     for (const key of ['certsLabel', 'certsVerify', 'certsNewTab', 'certsHandle'] as const) {
       expect(new Set(LANGS.map((l) => portfolio[l].career[key])).size, `${key} traduit`).toBe(3)
@@ -93,6 +94,14 @@ test.describe('certifications : données', () => {
       expect(i.name.trim(), 'nom').not.toBe('')
       expect(VERIFY_URLS.some((re) => re.test(i.url)), `lien de ${i.name}`).toBe(true)
     }
+    // Dates exactes : seulement celles relevées sur les pages de vérification ; « Building with the Claude API » reste sans date.
+    expect(Object.fromEntries(ITEMS.map((i) => [i.name, i.date ?? null]))).toEqual({
+      'Pentest in a Nutshell': null,
+      'Claude Code 101': '19/11/2026',
+      'Building with the Claude API': null,
+      'Introduction to Model Context Protocol': '23/11/2026',
+    })
+    for (const i of ITEMS) if (i.date) expect(i.date, `date de ${i.name}`).toMatch(/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/20\d{2}$/)
     expect(new Set(ITEMS.map((i) => i.url)).size, 'liens uniques').toBe(ITEMS.length)
     expect(new Set(ITEMS.map((i) => i.name)).size, 'noms uniques').toBe(ITEMS.length)
   })
@@ -104,9 +113,8 @@ test.describe('certifications : entrée de menu', () => {
       expect(portfolio[lang].nav.certs.trim(), `${lang} : libellé`).not.toBe('')
       expect(portfolio[lang].nav.certsSub.trim(), `${lang} : sous-titre`).not.toBe('')
     }
-    // « Badges » est identique en français et en anglais : la traduction se vérifie sur le sous-titre.
+    expect(new Set(LANGS.map((l) => portfolio[l].nav.certs)).size, 'libellé traduit').toBe(3)
     expect(new Set(LANGS.map((l) => portfolio[l].nav.certsSub)).size, 'sous-titre traduit').toBe(3)
-    expect(portfolio.tr.nav.certs, 'libellé turc').not.toBe(portfolio.fr.nav.certs)
 
     await page.goto('/')
     // Burger ouvert quand la barre desktop est masquée (<= 1319 px), sinon lien direct de la barre.
@@ -135,7 +143,11 @@ for (const lang of LANGS) {
       await expect(card).toContainText(c.year)
       await expect(card).toContainText(c.issuer)
       await expect(card.locator('.cert-kind')).toHaveText(career.certsKinds[c.kind])
-      await expect(card.locator('.cert-note')).toHaveText(career.certsNotes[c.id])
+      const note = career.certsNotes[c.id]
+      if (note) await expect(card.locator('.cert-note')).toHaveText(note)
+      else await expect(card.locator('.cert-note')).toHaveCount(0)
+      const dated = c.items.filter((it) => it.date)
+      await expect(card.locator('.cert-date')).toHaveText(dated.map((it) => it.date as string))
       for (const it of c.items) await expect(card).toContainText(it.name)
       if (c.handle) await expect(card.locator('.cert-handle')).toHaveText(`${career.certsHandle} : ${c.handle}`)
       else await expect(card.locator('.cert-handle')).toHaveCount(0)

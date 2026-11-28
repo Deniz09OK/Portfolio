@@ -141,8 +141,8 @@ export interface CareerContent {
   certsHandle: string
   /** Screen-reader suffix for links opening in a new tab, e.g. `(nouvel onglet)`. */
   certsNewTab: string
-  /** One line of context per card, taken from the public verification pages only. */
-  certsNotes: Record<string, string>
+  /** Optional line of context per card (keyed by card id), taken from the public verification pages only. */
+  certsNotes: Partial<Record<string, string>>
 }
 
 /** Group a certification is displayed under. */
@@ -154,6 +154,8 @@ export type CertKind = 'completion' | 'exam'
 /** One verifiable badge inside a card. Names stay in English, as issued. */
 export interface CertEntry {
   name: string
+  /** Exact issue date, `DD/MM/YYYY`, only when the verification page states it. */
+  date?: string
   /** Public verification page of the badge. */
   url: string
 }

@@ -26,9 +26,9 @@ export const CERTS: CertCard[] = [
     issuer: 'ANTHROPIC ACADEMY',
     year: '11/2026',
     items: [
-      { name: 'Claude Code 101', url: 'https://academy.claude.com/verify/03d6ba78be62571ba463d9056184ceae' },
+      { name: 'Claude Code 101', date: '19/11/2026', url: 'https://academy.claude.com/verify/03d6ba78be62571ba463d9056184ceae' },
       { name: 'Building with the Claude API', url: 'https://academy.claude.com/verify/1e1a718051738e60e7ec630e22e2a368' },
-      { name: 'Introduction to Model Context Protocol', url: 'https://academy.claude.com/verify/308c6bb8c6dd3c8091d2fc27eeb7e83d' }
+      { name: 'Introduction to Model Context Protocol', date: '23/11/2026', url: 'https://academy.claude.com/verify/308c6bb8c6dd3c8091d2fc27eeb7e83d' }
     ]
   }
 ]

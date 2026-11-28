@@ -68,13 +68,14 @@ const certGroups = computed(() =>
               <ul class="cert-items">
                 <li v-for="it in c.items" :key="it.url" class="cert-item">
                   <span class="timeline-title">{{ it.name }}</span>
+                  <span v-if="it.date" class="cert-date">{{ it.date }}</span>
                   <a class="cert-link" :href="it.url" target="_blank" rel="noopener noreferrer">
                     {{ career.certsVerify }}<span class="visually-hidden"> : {{ it.name }} {{ career.certsNewTab }}</span> <span aria-hidden="true">↗</span>
                   </a>
                 </li>
               </ul>
               <div v-if="c.handle" class="cert-handle">{{ career.certsHandle }} : <strong>{{ c.handle }}</strong></div>
-              <p class="cert-note">{{ career.certsNotes[c.id] }}</p>
+              <p v-if="career.certsNotes[c.id]" class="cert-note">{{ career.certsNotes[c.id] }}</p>
             </li>
           </ul>
         </section>
