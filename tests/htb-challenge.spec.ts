@@ -139,6 +139,33 @@ test.describe('HTB invite-code challenge (fr)', () => {
     })
   }
 
+  for (const [path, lang] of PAGES) {
+    test(`the line under the section title quotes the direct-access button, and disappears once unlocked (${lang})`, async ({ page }) => {
+      const c = portfolio[lang].htb.challenge
+      expect(c.intro, 'the line has a slot for the button name').toContain('{fastUnlock}')
+      const expected = c.intro.replace('{fastUnlock}', c.fastUnlock)
+
+      const errors = await openLocked(page, path)
+      const intro = page.locator('#htb-notes .htb-notes-intro')
+      await expect(intro).toHaveText(expected)
+      // The quoted name is the very label of the button in the terminal.
+      await firstCard(page).click()
+      await expect(page.locator('.htb-terminal-fast')).toHaveText(c.fastUnlock)
+      await page.keyboard.press('Escape')
+
+      // Already unlocked (cookie htb_unlocked): the line is gone, the Pwned badge is there.
+      await page.context().addCookies([{ name: 'htb_unlocked', value: 'true', url: 'http://localhost:4173' }])
+      await openLocked(page, path)
+      await expect(page.locator('.htb-pwned-badge')).toBeVisible()
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveCount(0)
+
+      // Reset locks the notes again and the line comes back.
+      await page.getByRole('button', { name: c.resetButton }).click()
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveText(expected)
+      expect(errors).toEqual([])
+    })
+  }
+
   test('the console riddle leads to the real code, which unlocks every box and opens the one that was clicked', async ({ page }) => {
     const apiCalls = watchScoreboardCalls(page)
     const errors = await openLocked(page, '/')
