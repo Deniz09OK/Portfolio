@@ -65,7 +65,7 @@ Le design adopte le style **Arena**, un concept d'éditorial premium inspiré de
 - `npm run preview` : Prévisualise localement le site généré.
 - `npm run typecheck` : Vérifie les types avec `vue-tsc` (lance d'abord `nuxt prepare`).
 - `npm run test` : Lance les tests Playwright sur le site généré (lancer `npm run generate` avant).
-- `npm run test:unit` : Lance les tests unitaires (`node --test`, sans navigateur ni génération) : comparaison et jeton HTB (`htb-compare`, `htb-token`), règles du classement (`htb-scoreboard`), liens `target="_blank"` (`links`) et métadonnées des CV (`cv`).
+- `npm run test:unit` : Lance les tests unitaires (`node --test`, sans navigateur ni génération) : comparaison et jeton HTB (`htb-compare`, `htb-token`), règles du Hall of Fame (`htb-scoreboard` : pseudo, temps, lecture du formulaire d'issue, fusion du classement), liens `target="_blank"` (`links`) et métadonnées des CV (`cv`).
 
 ## 🧪 Tests
 
@@ -92,7 +92,8 @@ npm test
 Portfolio/
 ├── .github/workflows/          # Workflows d'automatisation
 │   ├── deploy.yml              # CI/CD : typecheck, génération, tests Playwright, déploiement sur GitHub Pages, puis tag de version
-│   └── htb-sync.yml            # Synchro des stats Hack The Box (public/data/htb.json), toutes les 12 h, uniquement si une donnée affichée change
+│   ├── htb-sync.yml            # Synchro des stats Hack The Box (public/data/htb.json), toutes les 12 h, uniquement si une donnée affichée change
+│   └── hall-of-fame.yml        # Hall of Fame du challenge HTB : vérifie les propositions (issues) et ajoute celles approuvées
 ├── assets/css/                 # Design System & Stylesheets par composants
 │   ├── arena.css               # Point d'entrée important toutes les feuilles de style
 │   ├── fonts.css               # Polices auto-hébergées (@font-face vers public/fonts/)
@@ -119,6 +120,7 @@ Portfolio/
 │   ├── DrillsSection.vue       # Compétences techniques ("Entraînement quotidien")
 │   ├── HtbStats.vue            # Statistiques Hack The Box (lit public/data/htb.json)
 │   ├── HtbNotes.vue            # Notes HTB sous les statistiques : 3 cartes ouvrant une modale (ArenaModal + CaseStudy)
+│   ├── HtbHallOfFame.vue       # Top 10 du Hall of Fame du challenge HTB (lit public/data/hall-of-fame.json)
 │   ├── ThmStats.vue            # Statistiques TryHackMe (lit public/data/thm.json)
 │   ├── OffCourtSection.vue     # Activités annexes ("Hors du clavier")
 │   ├── OffModal.vue            # Composant modale pour le détail des activités annexes
@@ -210,6 +212,20 @@ La section « Hack The Box » lit `public/data/htb.json`, généré par `scripts
 - En cas d'erreur API (401, 403, 429, timeout), l'ancien JSON est conservé.
 - Le JSON n'est réécrit (et donc commité, puis redéployé) que si une donnée **affichée** change : nouvelle box, flags, points ou ligue de saison, bloods, machines root/user. Les champs volatils non affichés (`season.rank`, `season.totalPlayers`, `profile.globalRanking`, `profile.rankProgress`, `profile.points`, `profile.respects`) sont ignorés par la comparaison (`scripts/htb-compare.mjs`) : s'ils sont seuls à changer, le fichier est conservé tel quel, `updatedAt` compris (« aucune modification significative »). Quand le fichier est réécrit, tous les champs sont à jour. Si le composant `HtbStats.vue` affiche un jour l'un de ces champs, le retirer de `VOLATILE_FIELDS`.
 - Affichage (`components/HtbStats.vue`) : une bande de stats (machines root, répartition difficulté et système, dernière machine, saison), les boxes non rootées dans « En cours », puis les boxes rootées paginées par 5 (flèches, indicateur « 1–5 / N », swipe sur mobile) avec deux filtres combinables (système, niveau). Les puces de filtre et les barres de répartition sont calculées depuis `htb.json` : une nouvelle difficulté ou un nouveau système apparaît sans modifier le code.
+
+### Hall of Fame du challenge HTB
+
+Le classement du challenge des notes HTB n'a pas de serveur : il vit dans `public/data/hall-of-fame.json`, alimenté par des issues GitHub.
+
+1. Après « [ACCÈS ACCORDÉ] », s'il y a un temps, « Proposer mon temps au Hall of Fame » ouvre le formulaire `.github/ISSUE_TEMPLATE/hall-of-fame.yml` avec le temps pré-rempli (paramètre `time` de l'URL). Le visiteur saisit son pseudo (compte GitHub requis).
+2. `.github/workflows/hall-of-fame.yml` (job `check`) vérifie l'issue à l'ouverture et à chaque modification, et répond par un commentaire : valide, ou motif du refus (pseudo de 2 à 16 caractères, filtre d'insultes, temps entre 2 s et 1 h, pseudo déjà pris par un autre compte GitHub).
+3. **Pour approuver : poser le label `approuvé`** sur l'issue. Le job `publish` vérifie que ce label vient d'un compte qui a l'écriture sur le dépôt, revérifie la proposition, met à jour le JSON (une entrée par pseudo, le meilleur temps est gardé), commite en `chore(htb): … [skip ci]` (ignoré par le tag de version), relance `deploy.yml`, commente et ferme l'issue.
+
+- Labels requis sur le dépôt : `hall-of-fame` (posé par le formulaire ; sans lui l'issue n'est pas traitée) et `approuvé`.
+- Le temps est déclaratif : le chrono tourne dans le navigateur, rien ne permet de prouver un temps. La validation à la main sert de modération.
+- Le JSON publié ne contient que le pseudo, le temps, la date d'approbation et le numéro de l'issue ; le compte GitHub se retrouve via l'issue.
+- Pour retirer une entrée : la supprimer de `public/data/hall-of-fame.json` dans un commit normal.
+- Le site affiche le top 10 (`components/HtbHallOfFame.vue`) sous les cartes des notes HTB et dans le terminal une fois l'accès accordé.
 
 ### Statistiques TryHackMe
 

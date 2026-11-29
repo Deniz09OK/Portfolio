@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { INTL_LOCALES, LANG_PATHS, SITE_URL } from '~/shared/site'
-import type { ScoreboardEntry } from '~/shared/htb-scoreboard'
-import { pseudoError } from '~/shared/htb-scoreboard'
+import { LANG_PATHS, SITE_URL } from '~/shared/site'
 // Import explicite : utilisée dans le template, où vue-tsc ne résout pas toujours l'auto-import.
 import { formatElapsed } from '~/composables/useHtbChallenge'
 
 // Terminal d'accès des notes HTB : affiché tant que le challenge n'est pas résolu (voir HtbNotes.vue). Le code
 // se trouve dans la vraie console du navigateur (plugins/htb-console.client.ts) ; cette modale ne fait que
-// vérifier ce que le visiteur y a trouvé, afficher le chronomètre et, une fois le code bon, proposer d'inscrire
-// son temps au Hall of Fame. Le cadre (focus, Échap, defilement verrouillé) vient d'ArenaModal.
+// vérifier ce que le visiteur y a trouvé, afficher le chronomètre et, une fois le code bon, montrer le Hall of Fame
+// et proposer d'y inscrire son temps. Le cadre (focus, Échap, defilement verrouillé) vient d'ArenaModal.
 //
-// Le Hall of Fame a besoin de /api/scoreboard, qui n'existe qu'avec un serveur Nitro. Sur le site statique
-// (`nuxt generate`), scoreboardApi vaut false (voir nuxt.config.ts) : aucun appel à la route, ni formulaire de
-// pseudo ni classement, seulement le temps réalisé et un message pour le visiteur.
+// Pas de serveur : « Proposer mon temps » ouvre une issue GitHub pré-remplie, vérifiée puis ajoutée au classement
+// par .github/workflows/hall-of-fame.yml une fois approuvée (voir composables/useHallOfFame.ts).
 const props = defineProps<{ open: boolean }>()
 // `granted` tells HtbNotes.vue whether to hand off to the note that was originally clicked: true once access
 // was actually granted (a solved code, or the recruiter's fast-unlock), never on an abandoned Escape/backdrop
@@ -25,7 +22,7 @@ const { lang } = useLang()
 const t = computed(() => content.value.htb.challenge)
 
 const { unlock } = useHtbUnlock()
-const scoreboardApi = useRuntimeConfig().public.scoreboardApi === true
+const hallOfFame = await useHallOfFame()
 
 // Sous ce seuil, pas de clavier physique fiable pour F12 : l'indice console serait un cul-de-sac, on pointe
 // directement vers le bouton de déverrouillage recruteur à la place (cf. décision mobile/tablette du 2026-11-08).
@@ -96,14 +93,9 @@ async function copyTime() {
   }
 }
 
-const pseudo = ref('')
-const pseudoInput = ref<HTMLInputElement | null>(null)
 const continueButton = ref<HTMLButtonElement | null>(null)
-const submitError = ref<'shape' | 'profanity' | 'spam' | 'time' | null>(null)
-const submitting = ref(false)
-const scoreSaved = ref(false)
-const scoreboard = ref<ScoreboardEntry[] | null>(null)
-const scoreboardOffline = ref(false)
+// Issue GitHub pré-remplie avec le temps réalisé (le pseudo se saisit dans le formulaire GitHub).
+const submitUrl = computed(() => (finalElapsedMs.value === null ? '' : hallOfFameSubmitUrl(formatElapsed(finalElapsedMs.value))))
 
 watch(
   () => props.open,
@@ -113,12 +105,6 @@ watch(
     phase.value = 'locked'
     code.value = ''
     codeInvalid.value = false
-    pseudo.value = ''
-    submitError.value = null
-    submitting.value = false
-    scoreSaved.value = false
-    scoreboard.value = null
-    scoreboardOffline.value = false
     finalElapsedMs.value = null
     previousBest.value = null
     isNewBest.value = false
@@ -150,8 +136,7 @@ function submitCode() {
   }
   phase.value = 'granted'
   unlock()
-  if (scoreboardApi && showsScoreForm.value) loadScoreboard()
-  nextTick(() => (showsScoreForm.value ? pseudoInput.value : continueButton.value)?.focus())
+  nextTick(() => continueButton.value?.focus())
 }
 
 function fastUnlock() {
@@ -160,58 +145,11 @@ function fastUnlock() {
   emit('close', true)
 }
 
-async function loadScoreboard() {
-  try {
-    scoreboard.value = await $fetch<ScoreboardEntry[]>('/api/scoreboard')
-    scoreboardOffline.value = false
-  } catch {
-    scoreboard.value = null
-    scoreboardOffline.value = true
-  }
-}
-
-function fetchErrorReason(e: unknown): string | undefined {
-  const err = e as { data?: { statusMessage?: string }; statusMessage?: string }
-  return err?.data?.statusMessage ?? err?.statusMessage
-}
-
-async function submitScore() {
-  if (finalElapsedMs.value === null) return
-  submitError.value = null
-  const shapeErr = pseudoError(pseudo.value.trim())
-  if (shapeErr) {
-    submitError.value = shapeErr === 'profanity' ? 'profanity' : 'shape'
-    return
-  }
-  submitting.value = true
-  try {
-    scoreboard.value = await $fetch<ScoreboardEntry[]>('/api/scoreboard', {
-      method: 'POST',
-      body: { pseudo: pseudo.value.trim(), timeMs: finalElapsedMs.value },
-    })
-    scoreSaved.value = true
-    scoreboardOffline.value = false
-  } catch (e) {
-    const reason = fetchErrorReason(e)
-    if (reason === 'profanity') submitError.value = 'profanity'
-    else if (reason === 'shape') submitError.value = 'shape'
-    // D2: a time refused by the server is not the pseudo's fault, it gets its own message.
-    else if (reason === 'time-too-fast' || reason === 'time-too-slow') submitError.value = 'time'
-    else if (reason === 'spam') submitError.value = 'spam'
-    // Aucun motif reconnu (serveur injoignable, erreur 5xx) : classement indisponible pour l'instant.
-    else scoreboardOffline.value = true
-  } finally {
-    submitting.value = false
-  }
-}
-
-function skipSave() {
+function continueToNote() {
   emit('close', true)
 }
 
 const elapsedLabel = computed(() => formatElapsed(phase.value === 'granted' ? (finalElapsedMs.value ?? 0) : liveElapsed.value))
-// The pseudo form and the leaderboard only make sense with a measured time (D2).
-const showsScoreForm = computed(() => scoreboardApi && finalElapsedMs.value !== null)
 // Text of the only live region for the time, filled once access is granted.
 const grantedAnnouncement = computed(() => {
   if (phase.value !== 'granted') return ''
@@ -219,9 +157,6 @@ const grantedAnnouncement = computed(() => {
   return isNewBest.value ? `${t.value.elapsedLabel} ${elapsedLabel.value}. ${t.value.newPersonalBest}` : `${t.value.elapsedLabel} ${elapsedLabel.value}`
 })
 
-function entryDate(iso: string) {
-  return new Intl.DateTimeFormat(INTL_LOCALES[lang.value], { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(new Date(iso))
-}
 </script>
 
 <template>
@@ -285,40 +220,20 @@ function entryDate(iso: string) {
         </template>
         <p v-else class="htb-terminal-notime" aria-hidden="true">{{ t.noTime }}</p>
 
-        <template v-if="!showsScoreForm">
-          <p class="htb-terminal-saved" role="status">{{ t.staticDone }}</p>
-          <button ref="continueButton" type="button" class="htb-terminal-submit htb-terminal-continue" @click="skipSave">
-            {{ t.continueToNote }}
-          </button>
-        </template>
-
-        <form v-else-if="!scoreSaved" class="htb-terminal-form" @submit.prevent="submitScore">
-          <label class="htb-terminal-label" for="htbPseudo">{{ t.pseudoLabel }}</label>
-          <div class="htb-terminal-row">
-            <input
-              id="htbPseudo"
-              ref="pseudoInput"
-              v-model="pseudo"
-              type="text"
-              maxlength="16"
-              autocomplete="off"
-              class="htb-terminal-input"
-              :class="{ 'is-invalid': submitError }"
-              :placeholder="t.pseudoPlaceholder"
-              :aria-invalid="!!submitError"
-              aria-describedby="htbPseudoError"
-            />
-            <button type="submit" class="htb-terminal-submit" :disabled="submitting">{{ t.saveScore }}</button>
-          </div>
-          <p id="htbPseudoError" class="htb-terminal-error" role="alert">
-            {{ submitError === 'profanity' ? t.rejectedProfanity : submitError === 'spam' ? t.rejectedSpam : submitError === 'shape' ? t.rejectedShape : submitError === 'time' ? t.rejectedTime : '' }}
-          </p>
-          <button type="button" class="htb-terminal-fast" @click="skipSave">{{ t.skipSave }}</button>
-        </form>
-        <p v-else class="htb-terminal-saved" role="status">{{ t.savedLocally }}</p>
+        <p class="htb-terminal-saved" role="status">{{ t.staticDone }}</p>
+        <button ref="continueButton" type="button" class="htb-terminal-submit htb-terminal-continue" @click="continueToNote">
+          {{ t.continueToNote }}
+        </button>
 
         <div v-if="finalElapsedMs !== null" class="htb-terminal-share">
-          <button type="button" class="htb-terminal-fast htb-terminal-copy" @click="copyTime">{{ t.copyTime }}</button>
+          <div class="htb-terminal-share-actions">
+            <button type="button" class="htb-terminal-fast htb-terminal-copy" @click="copyTime">{{ t.copyTime }}</button>
+            <!-- Hall of Fame: a pre-filled GitHub issue, checked then added once approved (no server). -->
+            <a class="htb-terminal-fast htb-terminal-propose" :href="submitUrl" target="_blank" rel="noopener noreferrer">
+              {{ t.submitTime }}<span class="visually-hidden"> {{ t.newTab }}</span> <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="htb-terminal-share-note">{{ t.submitNote }}</p>
           <p class="htb-terminal-copy-status" role="status">
             {{ copyState === 'copied' ? t.copied : copyState === 'failed' ? t.copyFailed : '' }}
           </p>
@@ -333,29 +248,7 @@ function entryDate(iso: string) {
           />
         </div>
 
-        <div v-if="showsScoreForm" class="htb-scoreboard-wrap">
-          <h4 class="htb-box-title">{{ t.scoreboardTitle }}</h4>
-          <p v-if="scoreboardOffline" class="htb-scoreboard-offline">{{ t.scoreboardOffline }}</p>
-          <table v-else-if="scoreboard && scoreboard.length" class="htb-scoreboard">
-            <caption class="visually-hidden">{{ t.scoreboardTitle }}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ t.colRank }}</th>
-                <th scope="col">{{ t.colPseudo }}</th>
-                <th scope="col">{{ t.colTime }}</th>
-                <th scope="col">{{ t.colDate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(e, i) in scoreboard" :key="`${e.pseudo}-${e.date}`">
-                <td>{{ i + 1 }}</td>
-                <td>{{ e.pseudo }}</td>
-                <td class="htb-scoreboard-time">{{ formatElapsed(e.timeMs) }}</td>
-                <td>{{ entryDate(e.date) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <HtbHallOfFame :entries="hallOfFame" heading-id="htbTerminalHofTitle" />
       </template>
     </div>
   </ArenaModal>

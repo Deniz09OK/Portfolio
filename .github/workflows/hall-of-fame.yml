@@ -1,0 +1,137 @@
+name: hall-of-fame
+
+# Hall of Fame du challenge HTB, sans serveur : un visiteur propose son temps dans une issue (formulaire
+# .github/ISSUE_TEMPLATE/hall-of-fame.yml, label « hall-of-fame »), ce workflow la vérifie, puis Deniz l'approuve
+# en posant le label « approuvé ». L'entrée est alors ajoutée à public/data/hall-of-fame.json et le site redéployé.
+#
+#   check   : issue ouverte, modifiée ou rouverte -> commentaire « valide » ou motif du refus. Lecture seule sur le code.
+#   publish : label « approuvé » posé par un compte qui a l'écriture sur le dépôt -> revérifie, commite le JSON,
+#             relance deploy.yml, commente et ferme l'issue.
+#
+# Le contenu de l'issue est saisi par n'importe qui : il n'est jamais interpolé dans une commande. Le script le lit
+# dans le fichier d'événement, et seuls des nombres (numéro d'issue) ou un pseudo déjà validé (lettres, chiffres,
+# ., _, -) passent par des variables d'environnement.
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+
+# Aucune permission par défaut : chaque job déclare le strict nécessaire.
+permissions: {}
+
+jobs:
+  check:
+    if: >-
+      github.event.action != 'labeled'
+      && github.event.issue.state == 'open'
+      && contains(github.event.issue.labels.*.name, 'hall-of-fame')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    # Une modification rapide après l'ouverture : seul le dernier contenu compte.
+    concurrency:
+      group: hall-of-fame-check-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Check the entry
+        run: node scripts/hall-of-fame.mjs check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+
+      - name: Answer on the issue
+        run: gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$COMMENT_FILE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+
+  publish:
+    if: >-
+      github.event.action == 'labeled'
+      && github.event.label.name == 'approuvé'
+      && contains(github.event.issue.labels.*.name, 'hall-of-fame')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    # Une approbation à la fois : deux entrées ne réécrivent jamais le JSON en même temps.
+    concurrency:
+      group: hall-of-fame-publish
+      cancel-in-progress: false
+    steps:
+      # Un label ne peut être posé que par un compte qui a au moins le rôle « triage » : on exige en plus l'écriture.
+      - name: Check who approved
+        run: |
+          permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission)
+          case "$permission" in
+            admin|maintain|write) echo "Approuvé par $SENDER ($permission)." ;;
+            *) echo "::error::$SENDER n'a pas l'écriture sur le dépôt ($permission) : approbation ignorée."; exit 1 ;;
+          esac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SENDER: ${{ github.event.sender.login }}
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Add the entry
+        id: add
+        run: node scripts/hall-of-fame.mjs add
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+
+      # Le job tag de deploy.yml ignore chore(htb) ; [skip ci] évite un déploiement en double avant celui lancé ci-dessous.
+      - name: Commit and push the JSON
+        if: steps.add.outputs.changed == 'true'
+        run: |
+          git config user.name "Deniz OK"
+          git config user.email "deniz.ok@epitech.eu"
+          git add public/data/hall-of-fame.json
+          git commit -m "chore(htb): ajoute $PSEUDO au Hall of Fame [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+        env:
+          PSEUDO: ${{ steps.add.outputs.pseudo }}
+
+      # Un push fait avec GITHUB_TOKEN ne déclenche aucun autre workflow : on lance donc le déploiement explicitement.
+      - name: Trigger the deployment
+        if: steps.add.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Answer on the issue
+        run: gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$COMMENT_FILE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+
+      # Ajoutée, ou déjà battue par le record de ce pseudo : l'issue est traitée. Refusée : elle reste ouverte.
+      - name: Close the issue
+        if: steps.add.outputs.changed == 'true' || steps.add.outputs.outcome == 'not-better'
+        run: gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}

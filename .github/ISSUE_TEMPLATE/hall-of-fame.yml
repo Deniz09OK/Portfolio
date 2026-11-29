@@ -1,0 +1,30 @@
+name: Hall of Fame (challenge HTB)
+description: Proposer mon temps au Hall of Fame du challenge HTB du portfolio / Submit my time to the HTB challenge Hall of Fame
+title: "Hall of Fame"
+# Le label doit exister sur le dépôt : sans lui, .github/workflows/hall-of-fame.yml ne traite pas l'issue.
+labels: ["hall-of-fame"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Votre proposition est vérifiée automatiquement (un commentaire répond en quelques secondes), puis validée à la main avant d'apparaître sur le site. Le temps est celui affiché après « [ACCÈS ACCORDÉ] ».
+
+        Your entry is checked automatically (a comment answers within seconds), then approved by hand before it shows on the site. The time is the one shown after "[ACCESS GRANTED]".
+  # Les `label` ci-dessous sont repris tels quels dans le corps de l'issue : ils doivent rester identiques à
+  # FORM_PSEUDO_LABEL et FORM_TIME_LABEL (shared/htb-scoreboard.ts). Les `id` servent au pré-remplissage par l'URL.
+  - type: input
+    id: pseudo
+    attributes:
+      label: Pseudo
+      description: 2 à 16 caractères, lettres, chiffres, `.`, `_` ou `-`. / 2 to 16 characters, letters, digits, `.`, `_` or `-`.
+      placeholder: Neo_42
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Temps / Time
+      description: Minutes:secondes.centièmes, comme sur le site. / Minutes:seconds.hundredths, as on the site.
+      placeholder: "00:38.45"
+    validations:
+      required: true

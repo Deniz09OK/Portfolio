@@ -14,6 +14,8 @@ const notes = computed(() => content.value.htb.notes)
 const challenge = computed(() => content.value.htb.challenge)
 
 const { unlocked, reset } = useHtbUnlock()
+// Hall of Fame visible de tous, sous les cartes (même donnée que dans le terminal, voir useHallOfFame).
+const hallOfFame = await useHallOfFame()
 // D14 : le reset remet aussi le chrono à zéro, sinon un HTB.* tapé avant le clic faisait repartir l'énigme suivante
 // avec du temps déjà écoulé. Le record perso, lui, est gardé : il sert justement à rejouer.
 function resetChallenge() {
@@ -118,6 +120,10 @@ const sections = computed<(CaseStudySection | CaseStudyListSection)[]>(() => {
         </button>
       </li>
     </ul>
+
+    <HtbHallOfFame class="htb-notes-hof" :entries="hallOfFame" heading-id="htbNotesHofTitle" heading-tag="h4">
+      <p class="htb-scoreboard-intro">{{ challenge.hallOfFameIntro }}</p>
+    </HtbHallOfFame>
 
     <ArenaModal
       :open="note !== null"

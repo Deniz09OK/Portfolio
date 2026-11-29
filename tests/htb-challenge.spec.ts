@@ -5,9 +5,9 @@ import { portfolio } from '../data/portfolio'
 // and HtbTerminalModal.vue). tests/htb-notes.spec.ts covers the notes themselves (always unlocked there); this
 // file covers the gate in front of them: the terminal, the console riddle, the chrono and the end screen.
 //
-// These tests run against the static build (`npm run generate`), where /api/scoreboard does not exist: the Hall
-// of Fame (pseudo form + leaderboard) must not be shown and the route must never be called. The Hall of Fame
-// itself only exists with a Nitro server (`npm run dev`).
+// These tests run against the static build (`npm run generate`), which has no server and calls no /api/ route.
+// The Hall of Fame is static too (public/data/hall-of-fame.json, fed by GitHub issues): see
+// tests/htb-hall-of-fame.spec.ts.
 
 const PAGES = [
   ['/', 'fr'],
@@ -37,7 +37,7 @@ async function openLocked(page: Page, path: string) {
   return errors
 }
 
-/** Records every request to the scoreboard API: there must be none on the static site. */
+/** Records every request to an /api/ route: there must be none, the site has no server. */
 function watchScoreboardCalls(page: Page) {
   const calls: string[] = []
   page.on('request', (r) => {
@@ -228,11 +228,9 @@ test.describe('HTB invite-code challenge (fr)', () => {
     const granted = page.getByRole('dialog', { name: t.grantedTitle, exact: true })
     await expect(granted).toBeVisible()
     await expect(granted.locator('.htb-terminal-chrono--final')).toContainText(/\d{2}:\d{2}\.\d{2}/)
-    // No server on this static deployment: the time and a message for the visitor, no Hall of Fame at all.
+    // No server: the time, a message for the visitor and no pseudo form (the Hall of Fame goes through GitHub).
     await expect(granted.getByText(t.staticDone)).toBeVisible()
-    await expect(granted.locator('#htbPseudo')).toHaveCount(0)
-    await expect(granted.locator('.htb-scoreboard-wrap')).toHaveCount(0)
-    await expect(granted.getByText(t.scoreboardTitle)).toHaveCount(0)
+    await expect(granted.locator('form')).toHaveCount(0)
     const next = granted.getByRole('button', { name: t.continueToNote })
     await expect(next).toBeFocused()
 
@@ -245,7 +243,7 @@ test.describe('HTB invite-code challenge (fr)', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('.htb-pwned-badge')).toHaveText(t.pwnedBadge)
     await expect(page.getByRole('button', { name: t.resetButton })).toBeVisible()
-    // Nothing in the console, and the scoreboard API (absent here) was never called.
+    // Nothing in the console, and no /api/ route was ever called.
     expect(apiCalls).toEqual([])
     expect(errors).toEqual([])
   })
@@ -283,7 +281,7 @@ test.describe('HTB invite-code challenge (fr)', () => {
 })
 
 for (const [path, lang] of PAGES) {
-  test(`without a scoreboard API, the granted terminal shows the time and a visitor message only (${lang})`, async ({ page }) => {
+  test(`the granted terminal shows the time, a visitor message and no pseudo form (${lang})`, async ({ page }) => {
     const t = portfolio[lang].htb.challenge
     const apiCalls = watchScoreboardCalls(page)
     const errors = await openLocked(page, path)
@@ -294,11 +292,9 @@ for (const [path, lang] of PAGES) {
     await expect(granted.locator('.htb-terminal-chrono--final')).toContainText(/\d{2}:\d{2}\.\d{2}/)
     await expect(granted.getByText(t.staticDone)).toBeVisible()
     await expect(granted.getByRole('button', { name: t.continueToNote })).toBeVisible()
-    // Neither the pseudo form nor the leaderboard, and nothing addressed to a developer.
+    // No pseudo form (the Hall of Fame goes through a GitHub issue), and nothing addressed to a developer.
     await expect(granted.locator('form')).toHaveCount(0)
-    await expect(granted.locator('.htb-scoreboard-wrap')).toHaveCount(0)
     await expect(granted).not.toContainText('npm run dev')
-    await expect(granted).not.toContainText(t.scoreboardTitle)
 
     // Closing with Escape still counts as granted: the clicked note opens.
     await page.keyboard.press('Escape')

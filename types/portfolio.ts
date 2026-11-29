@@ -344,18 +344,12 @@ export interface HtbChallengeContent {
   intro: string
   grantedTitle: string
   elapsedLabel: string
-  pseudoLabel: string
-  pseudoPlaceholder: string
-  saveScore: string
-  skipSave: string
   pwnedBadge: string
   resetButton: string
   scoreboardTitle: string
-  /** Shown when the scoreboard API exists but does not answer (server mode only, see scoreboardApi in nuxt.config.ts). */
-  scoreboardOffline: string
-  /** Static site (no scoreboard API): message shown with the final time, instead of the pseudo form and the leaderboard. */
+  /** Message shown once access is granted, with the final time when there is one. */
   staticDone: string
-  /** Static site: button closing the terminal and opening the note that was clicked. */
+  /** Button closing the terminal and opening the note that was clicked. */
   continueToNote: string
   /** Solved without the timer having run (no HTB.* call in the console): no time, no score, this message instead. */
   noTime: string
@@ -371,17 +365,21 @@ export interface HtbChallengeContent {
   personalBest: string
   /** Shown instead of the personal best line when this time beats it (or is the first one). */
   newPersonalBest: string
-  /** Server mode: the time is outside the bounds accepted by the leaderboard (time-too-fast / time-too-slow). */
-  rejectedTime: string
   colRank: string
   colPseudo: string
   colTime: string
   colDate: string
-  savedLocally: string
-  rejectedShape: string
-  rejectedProfanity: string
-  rejectedSpam: string
   closeLabel: string
+  /** Link opening the pre-filled GitHub issue that proposes the time to the Hall of Fame. */
+  submitTime: string
+  /** Under the links: what the GitHub issue implies (account needed, approval by hand). */
+  submitNote: string
+  /** Screen-reader suffix of a link that opens in a new tab. */
+  newTab: string
+  /** Under the Hall of Fame title in the HTB notes section. */
+  hallOfFameIntro: string
+  /** Shown instead of the table while no time has been approved yet. */
+  hallOfFameEmpty: string
 }
 
 /** Texts of the TryHackMe stats block (values come from public/data/thm.json). */
