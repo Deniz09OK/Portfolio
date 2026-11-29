@@ -27,9 +27,12 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'fr' },
       // Apply the saved theme before first paint, so light-mode visitors never see the dark page flash.
       // Must stay in sync with STORAGE_KEY in composables/useTheme.ts.
+      // Same for the HTB challenge: the prerendered HTML is the locked state (no server reads the cookie on GitHub
+      // Pages), so an already-unlocked visitor would see the intro line until hydration. The class hides it at once.
+      // Must stay in sync with UNLOCK_COOKIE and syncUnlockClass in composables/useHtbChallenge.ts.
       script: [
         {
-          innerHTML: "try{if(localStorage.getItem('deniz-arena-theme')==='light')document.documentElement.classList.add('light')}catch(e){}",
+          innerHTML: "try{if(localStorage.getItem('deniz-arena-theme')==='light')document.documentElement.classList.add('light')}catch(e){}if(/(?:^|; *)htb_unlocked=true(?:;|$)/.test(document.cookie))document.documentElement.classList.add('htb-unlocked')",
           tagPriority: 'critical',
         },
       ],
