@@ -43,6 +43,7 @@ onMounted(() => {
 onBeforeUnmount(() => mobileQuery?.removeEventListener('change', syncIsMobile))
 
 const hintText = computed(() => (isMobile.value ? t.value.hintMobile : t.value.hint))
+const invalidCodeText = computed(() => (isMobile.value ? t.value.invalidCodeMobile : t.value.invalidCode))
 
 const ACCESS_CODE = 'HTB-DENIZ-PWN3D-2027'
 
@@ -216,7 +217,7 @@ function entryDate(iso: string) {
             />
             <button type="submit" class="htb-terminal-submit">{{ t.submit }}</button>
           </div>
-          <p id="htbCodeError" class="htb-terminal-error" role="alert">{{ codeInvalid ? t.invalidCode : '' }}</p>
+          <p id="htbCodeError" class="htb-terminal-error" role="alert">{{ codeInvalid ? invalidCodeText : '' }}</p>
         </form>
 
         <button v-if="!isMobile" type="button" class="htb-terminal-fast" @click="fastUnlock">{{ t.fastUnlock }}</button>

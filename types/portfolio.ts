@@ -333,6 +333,8 @@ export interface HtbChallengeContent {
   codePlaceholder: string
   submit: string
   invalidCode: string
+  /** Shown instead of `invalidCode` on mobile/tablet: no console there, so it points to `fastUnlock` (above the field). */
+  invalidCodeMobile: string
   /** Fallback for a recruiter in a hurry: unlocks without recording a score. */
   fastUnlock: string
   /**
