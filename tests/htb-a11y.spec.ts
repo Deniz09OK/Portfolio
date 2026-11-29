@@ -75,6 +75,8 @@ test.describe('HTB challenge : axe (WCAG A/AA)', () => {
         await expect(dialog.locator('#htbCodeError')).not.toBeEmpty()
         expect(await violations(page, '.htb-terminal-modal'), 'invalid code').toEqual([])
 
+        // Granted with a measured time: the time, the personal best and « Copier mon temps » are all checked.
+        await page.evaluate(() => (window as unknown as { HTB: { help(): void } }).HTB.help())
         await solve(page, lang)
         await settled(page)
         expect(await violations(page, '.htb-terminal-modal'), 'granted').toEqual([])

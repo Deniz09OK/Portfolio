@@ -41,14 +41,54 @@ interface HtbChallengeState {
   startedAt: number | null
 }
 
+// D1 : le départ du chrono survit à un rechargement de l'onglet (sessionStorage, propre à l'onglet), sinon un F5 en
+// pleine énigme remettait le temps à zéro. Le record perso (S2) dure, lui, d'une visite à l'autre (localStorage).
+// Les deux accès sont dans un try/catch : navigation privée stricte ou stockage bloqué ne doivent rien casser.
+const STARTED_KEY = 'htb-challenge-started'
+const BEST_KEY = 'htb-challenge-best'
+
+function readNumber(storage: () => Storage, key: string): number | null {
+  try {
+    const raw = storage().getItem(key)
+    const n = raw === null ? NaN : Number(raw)
+    return Number.isFinite(n) && n > 0 ? n : null
+  } catch {
+    return null
+  }
+}
+
+function writeNumber(storage: () => Storage, key: string, value: number | null) {
+  try {
+    if (value === null) storage().removeItem(key)
+    else storage().setItem(key, String(value))
+  } catch {
+    // Stockage indisponible : le chrono et le record restent valables pour la page en cours.
+  }
+}
+
+const session = () => sessionStorage
+const local = () => localStorage
+
 function htbChallengeState() {
   return useState<HtbChallengeState>('htbChallenge', () => ({ startedAt: null }))
 }
 
+function setStartedAt(value: number | null) {
+  htbChallengeState().value.startedAt = value
+  if (import.meta.client) writeNumber(session, STARTED_KEY, value)
+}
+
+/** Reprend un chrono démarré avant un rechargement de l'onglet (appelé au chargement par le plugin console). */
+export function restoreHtbTimer() {
+  const startedAt = readNumber(session, STARTED_KEY)
+  // Un horodatage dans le futur (horloge changée, valeur bricolée) n'est pas repris.
+  if (startedAt !== null && startedAt <= Date.now()) htbChallengeState().value.startedAt = startedAt
+  else writeNumber(session, STARTED_KEY, null)
+}
+
 /** Démarre le chronomètre une seule fois (appels suivants sans effet), au premier HTB.* tapé dans la console. */
 export function markHtbStarted() {
-  const state = htbChallengeState()
-  if (state.value.startedAt === null) state.value.startedAt = Date.now()
+  if (htbChallengeState().value.startedAt === null) setStartedAt(Date.now())
 }
 
 export function htbTimerRunning(): boolean {
@@ -64,13 +104,29 @@ export function htbElapsedMs(): number {
 /** Arrête le chronomètre et renvoie le temps final en millisecondes. */
 export function stopHtbTimer(): number {
   const elapsed = htbElapsedMs()
-  htbChallengeState().value.startedAt = null
+  setStartedAt(null)
   return elapsed
 }
 
-/** Remet le chronomètre à zéro sans renvoyer de temps (bouton « Réinitialiser le challenge »). */
+/** Remet le chronomètre à zéro sans renvoyer de temps (accès direct, bouton « Réinitialiser le challenge »). */
 export function resetHtbTimer() {
-  htbChallengeState().value.startedAt = null
+  setStartedAt(null)
+}
+
+/** Meilleur temps perso enregistré dans ce navigateur, ou null. */
+export function htbPersonalBest(): number | null {
+  return import.meta.client ? readNumber(local, BEST_KEY) : null
+}
+
+/**
+ * Enregistre un temps réalisé. Renvoie le record d'avant (null s'il n'y en avait pas) et si ce temps le bat :
+ * le premier temps réalisé compte comme un record.
+ */
+export function recordHtbTime(ms: number): { previousBest: number | null; isNewBest: boolean } {
+  const previousBest = htbPersonalBest()
+  const isNewBest = previousBest === null || ms < previousBest
+  if (isNewBest) writeNumber(local, BEST_KEY, ms)
+  return { previousBest, isNewBest }
 }
 
 /** "00:38.45" (minutes:secondes.centièmes), tabulaire pour ne pas sauter pendant le défilement. */

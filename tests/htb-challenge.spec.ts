@@ -287,6 +287,8 @@ for (const [path, lang] of PAGES) {
     const t = portfolio[lang].htb.challenge
     const apiCalls = watchScoreboardCalls(page)
     const errors = await openLocked(page, path)
+    // The timer starts on the first HTB.* call: without it there is no time to show (tests/htb-temps.spec.ts).
+    await page.evaluate(() => (window as unknown as { HTB: { help(): void } }).HTB.help())
     const granted = await solve(page, lang)
 
     await expect(granted.locator('.htb-terminal-chrono--final')).toContainText(/\d{2}:\d{2}\.\d{2}/)

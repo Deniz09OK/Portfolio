@@ -357,6 +357,22 @@ export interface HtbChallengeContent {
   staticDone: string
   /** Static site: button closing the terminal and opening the note that was clicked. */
   continueToNote: string
+  /** Solved without the timer having run (no HTB.* call in the console): no time, no score, this message instead. */
+  noTime: string
+  /** Button copying `shareText` to the clipboard. */
+  copyTime: string
+  /** Text put in the clipboard: `{time}` is the final time, `{url}` the HTB notes of the page's language. */
+  shareText: string
+  /** Shown once the copy worked. */
+  copied: string
+  /** Shown when the clipboard is refused: the text is then displayed, selected, for a manual copy. */
+  copyFailed: string
+  /** Label of the personal best kept in this browser (localStorage). */
+  personalBest: string
+  /** Shown instead of the personal best line when this time beats it (or is the first one). */
+  newPersonalBest: string
+  /** Server mode: the time is outside the bounds accepted by the leaderboard (time-too-fast / time-too-slow). */
+  rejectedTime: string
   colRank: string
   colPseudo: string
   colTime: string
