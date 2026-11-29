@@ -86,6 +86,85 @@ test.describe('HTB invite-code challenge (fr)', () => {
     }
   })
 
+  // One test per width (each with its own timeout): a loop over the widths in one test exceeds 30 s on WebKit.
+  // The 920 px threshold and hintMobile are unchanged: only what sits on each side of it is checked here.
+  for (const [width, mobile] of [[1280, false], [921, false], [920, true], [390, true], [320, true]] as const) {
+    test(`direct access at ${width} px: visible secondary button, ${mobile ? 'before' : 'after'} the code field, ${mobile ? 'no ' : ''}auto-focus`, async ({ page }) => {
+    const layout = () =>
+      page.evaluate(() => {
+        const fast = document.querySelector('.htb-terminal-fast') as HTMLElement
+        const input = document.querySelector('#htbCode') as HTMLElement
+        const f = fast.getBoundingClientRect()
+        const i = input.getBoundingClientRect()
+        return {
+          beforeInDom: !!(fast.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING),
+          above: f.bottom <= i.top + 1,
+          height: fast.offsetHeight, // layout height: getBoundingClientRect() is scaled by the open animation
+          width: f.width,
+          overflows: fast.scrollWidth > fast.clientWidth,
+          bg: getComputedStyle(fast).backgroundColor,
+          inputFocused: document.activeElement === input,
+        }
+      })
+
+      await page.setViewportSize({ width, height: 800 })
+      await openLocked(page, '/')
+      await firstCard(page).click()
+      const dialog = page.getByRole('dialog', { name: t.restrictedTitle, exact: true })
+      await expect(dialog).toBeVisible()
+      await expect(dialog.getByRole('button', { name: t.fastUnlock })).toBeVisible()
+      await expect(dialog.locator('.htb-terminal-hint')).toHaveText(mobile ? t.hintMobile : t.hint)
+      const l = await layout()
+      const where = `${width}px`
+      expect(l.beforeInDom, `${where}: order in the page`).toBe(mobile)
+      expect(l.above, `${where}: order on screen`).toBe(mobile)
+      expect(l.inputFocused, `${where}: code field auto-focus`).toBe(!mobile)
+      expect(l.bg, `${where}: filled button`).not.toBe('rgba(0, 0, 0, 0)')
+      expect(l.height, `${where}: tap target, single line`).toBeGreaterThanOrEqual(44)
+      expect(l.height, `${where}: label stays on one line`).toBeLessThan(60)
+      expect(l.overflows, `${where}: no overflow`).toBe(false)
+    })
+  }
+
+  for (const [path, lang] of PAGES) {
+    test(`the direct-access label fits on one line at 390 px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 })
+      await openLocked(page, path)
+      await firstCard(page).click()
+      const button = page.locator('.htb-terminal-fast')
+      await expect(button).toHaveText(portfolio[lang].htb.challenge.fastUnlock)
+      const height = (await button.boundingBox())!.height
+      expect(height, 'one line (44 px tap target), no need for the short variant').toBeLessThan(60)
+    })
+  }
+
+  for (const [path, lang] of PAGES) {
+    test(`the line under the section title quotes the direct-access button, and disappears once unlocked (${lang})`, async ({ page }) => {
+      const c = portfolio[lang].htb.challenge
+      expect(c.intro, 'the line has a slot for the button name').toContain('{fastUnlock}')
+      const expected = c.intro.replace('{fastUnlock}', c.fastUnlock)
+
+      const errors = await openLocked(page, path)
+      const intro = page.locator('#htb-notes .htb-notes-intro')
+      await expect(intro).toHaveText(expected)
+      // The quoted name is the very label of the button in the terminal.
+      await firstCard(page).click()
+      await expect(page.locator('.htb-terminal-fast')).toHaveText(c.fastUnlock)
+      await page.keyboard.press('Escape')
+
+      // Already unlocked (cookie htb_unlocked): the line is gone, the Pwned badge is there.
+      await page.context().addCookies([{ name: 'htb_unlocked', value: 'true', url: 'http://localhost:4173' }])
+      await openLocked(page, path)
+      await expect(page.locator('.htb-pwned-badge')).toBeVisible()
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveCount(0)
+
+      // Reset locks the notes again and the line comes back.
+      await page.getByRole('button', { name: c.resetButton }).click()
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveText(expected)
+      expect(errors).toEqual([])
+    })
+  }
+
   test('the console riddle leads to the real code, which unlocks every box and opens the one that was clicked', async ({ page }) => {
     const apiCalls = watchScoreboardCalls(page)
     const errors = await openLocked(page, '/')

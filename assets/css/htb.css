@@ -312,6 +312,7 @@
 .htb-notes { margin-top: 56px; }
 .htb-notes-label { display: block; margin-bottom: 8px; }
 .htb-notes-title { font: inherit; max-width: 62ch; }
+.htb-notes-intro { margin-top: 8px; max-width: 62ch; font-size: 15px; color: var(--ink-soft); }
 .htb-notes-credit { margin-top: 6px; font-size: 13px; color: var(--muted); }
 .htb-notes-grid {
   list-style: none;
@@ -470,7 +471,25 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
 .htb-terminal-submit:disabled { opacity: 0.5; cursor: default; }
 .htb-terminal-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .htb-terminal-error { min-height: 18px; margin: 0; font-size: 13px; color: var(--accent); }
+/* Accès direct : bouton secondaire plein (le bouton principal reste « Valider »). */
 .htb-terminal-fast {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--line);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 200ms;
+}
+.htb-terminal-fast:hover { background: var(--line-strong); }
+.htb-terminal-fast:focus-visible { outline: 2px solid var(--htb-accent); outline-offset: 2px; }
+@media (max-width: 920px) { .htb-terminal-fast { align-self: stretch; } }
+/* « Passer » du formulaire de pseudo (Hall of Fame) : reste un lien discret. */
+.htb-terminal-form > .htb-terminal-fast {
   align-self: flex-start;
   margin-top: 4px;
   padding: 0;
@@ -479,13 +498,12 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
   border: 0;
   border-bottom: 1px solid currentColor;
   color: var(--muted);
+  font-family: inherit;
   font-size: 13px;
-  cursor: pointer;
-  transition: color 200ms;
+  letter-spacing: normal;
 }
-.htb-terminal-fast:hover,
-.htb-terminal-fast:focus-visible { color: var(--ink); }
-.htb-terminal-fast:focus-visible { outline: 2px solid var(--htb-accent); outline-offset: 2px; }
+.htb-terminal-form > .htb-terminal-fast:hover,
+.htb-terminal-form > .htb-terminal-fast:focus-visible { background: none; color: var(--ink); }
 .htb-terminal-saved { margin: 0; font-family: var(--mono); color: var(--htb-accent); }
 .htb-terminal-continue { align-self: flex-start; }
 

@@ -14,6 +14,8 @@ const notes = computed(() => content.value.htb.notes)
 const challenge = computed(() => content.value.htb.challenge)
 
 const { unlocked, reset } = useHtbUnlock()
+// The button name comes from the same key as the button in the terminal (fastUnlock): the two cannot drift apart.
+const intro = computed(() => challenge.value.intro.replace('{fastUnlock}', challenge.value.fastUnlock))
 
 const active = ref<number | null>(null)
 const note = computed(() => (active.value === null ? null : notes.value.notes[active.value] ?? null))
@@ -63,6 +65,8 @@ const sections = computed<(CaseStudySection | CaseStudyListSection)[]>(() => {
   <section id="htb-notes" class="htb-notes" aria-labelledby="htbNotesTitle" data-allow-mismatch="children">
     <span class="htb-box-title htb-notes-label">{{ notes.label }}</span>
     <h3 id="htbNotesTitle" class="display-sub htb-notes-title">{{ notes.title }}</h3>
+    <!-- Only while locked: same cookie-dependent case as the credit line below (see data-allow-mismatch). -->
+    <p v-if="!unlocked" class="htb-notes-intro">{{ intro }}</p>
     <!-- unlocked depends on a cookie: on this prerendered (not per-visit SSR) site, a returning visitor's real
          cookie only exists client-side, so these two elements legitimately differ from the always-locked
          prerendered HTML. data-allow-mismatch (Vue 3.5+) tells the hydration diff that's expected, instead of

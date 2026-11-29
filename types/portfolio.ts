@@ -335,6 +335,11 @@ export interface HtbChallengeContent {
   invalidCode: string
   /** Fallback for a recruiter in a hurry: unlocks without recording a score. */
   fastUnlock: string
+  /**
+   * Line under the section title, shown while locked. `{fastUnlock}` is replaced by the `fastUnlock` label, so the
+   * name of the button quoted in the line can never differ from the button itself.
+   */
+  intro: string
   grantedTitle: string
   elapsedLabel: string
   pseudoLabel: string
