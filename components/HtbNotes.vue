@@ -74,7 +74,8 @@ const sections = computed<(CaseStudySection | CaseStudyListSection)[]>(() => {
       {{ notes.credit }}
       <span class="htb-pwned-badge">{{ challenge.pwnedBadge }}</span>
     </p>
-    <button type="button" class="htb-challenge-reset" @click="reset">{{ challenge.resetButton }}</button>
+    <!-- The arrow is decorative: kept out of the button's accessible name. -->
+    <button type="button" class="htb-challenge-reset" @click="reset"><span aria-hidden="true">↺ </span>{{ challenge.resetButton }}</button>
 
     <ul v-reveal class="htb-notes-grid">
       <li v-for="(n, i) in notes.notes" :key="n.id">
