@@ -538,6 +538,10 @@ html.light .htb-terminal-modal {
 .htb-terminal-best.is-new { color: var(--htb-accent-text); }
 .htb-terminal-notime { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .htb-terminal-share { display: flex; flex-direction: column; gap: 8px; }
+.htb-terminal-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.htb-terminal-propose { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.htb-terminal-share-note { margin: 0; font-size: 13px; color: var(--ink-soft); }
+@media (max-width: 920px) { .htb-terminal-share-actions > * { flex: 1 1 100%; justify-content: center; } }
 .htb-terminal-copy-status { min-height: 18px; margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
 .htb-terminal-share-text {
   width: 100%;
@@ -555,7 +559,10 @@ html.light .htb-terminal-modal {
 
 /* Hall of Fame: Top 10, inside the granted state. */
 .htb-scoreboard-wrap { margin-top: 8px; }
-.htb-scoreboard-offline { margin: 8px 0 0; padding: 12px 0; font-size: 13px; color: var(--muted); }
+.htb-scoreboard-intro,
+.htb-scoreboard-empty { margin: 8px 0 0; max-width: 62ch; font-size: 14px; color: var(--ink-soft); }
+/* Hall of Fame under the HTB note cards, visible to everyone. */
+.htb-notes-hof { margin-top: 32px; }
 .htb-scoreboard { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14px; }
 .htb-scoreboard th,
 .htb-scoreboard td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -567,4 +574,11 @@ html.light .htb-terminal-modal {
   color: var(--muted);
 }
 .htb-scoreboard-time { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+/* Time and date never break on two lines; cells get tighter on a phone so the four columns fit. */
+.htb-scoreboard-time,
+.htb-scoreboard td:last-child { white-space: nowrap; }
+@media (max-width: 520px) {
+  .htb-scoreboard th,
+  .htb-scoreboard td { padding: 8px 6px; }
+}
 
