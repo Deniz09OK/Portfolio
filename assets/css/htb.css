@@ -347,11 +347,25 @@
 .htb-note-case { max-width: none; margin: 28px 0 0; }
 
 /* Invite-code challenge gating the notes: the HTB brand green (#00D9A3) is scoped to this feature only, a
-   darker shade in light mode for contrast, the way --accent/--green already vary between themes. */
+   darker shade in light mode for contrast, the way --accent/--green already vary between themes.
+   Three tokens, because the three uses do not need the same contrast:
+   - --htb-accent: borders and focus rings (3:1 is enough);
+   - --htb-accent-fill: background of the buttons and of the Pwned chip, under the dark text #06120f (4.5:1);
+   - --htb-accent-text: green text on the light page (4.5:1).
+   Dark mode already passes with the brand green, so the three are the same there. Ratios (light theme):
+   fill #0b8f6d with #06120f = 4.69; text #056b52 on #f0ede4 (page) = 5.55, on #e6e2d6 (modal card) = 5.02. */
 .htb-notes,
-.htb-terminal-modal { --htb-accent: #00d9a3; }
+.htb-terminal-modal {
+  --htb-accent: #00d9a3;
+  --htb-accent-fill: var(--htb-accent);
+  --htb-accent-text: var(--htb-accent);
+}
 html.light .htb-notes,
-html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
+html.light .htb-terminal-modal {
+  --htb-accent: #0a8a68;
+  --htb-accent-fill: #0b8f6d;
+  --htb-accent-text: #056b52;
+}
 
 .htb-pwned-badge {
   display: inline-flex;
@@ -363,7 +377,7 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #06120f;
-  background: var(--htb-accent);
+  background: var(--htb-accent-fill);
 }
 .htb-challenge-reset {
   display: block;
@@ -373,7 +387,7 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
   background: none;
   border: 0;
   border-bottom: 1px solid currentColor;
-  color: var(--htb-accent);
+  color: var(--htb-accent-text);
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.12em;
@@ -406,7 +420,7 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
   color: var(--ink);
   margin: 0;
 }
-.htb-terminal-head--granted { color: var(--htb-accent); }
+.htb-terminal-head--granted { color: var(--htb-accent-text); }
 .htb-terminal-hint { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .htb-terminal-chrono {
   margin: 0;
@@ -457,7 +471,7 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
 .htb-terminal-submit {
   min-height: 44px;
   padding: 0 18px;
-  background: var(--htb-accent);
+  background: var(--htb-accent-fill);
   color: #06120f;
   font-family: var(--mono);
   font-size: 13px;
@@ -470,7 +484,8 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
 .htb-terminal-submit:hover { opacity: 0.85; }
 .htb-terminal-submit:disabled { opacity: 0.5; cursor: default; }
 .htb-terminal-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.htb-terminal-error { min-height: 18px; margin: 0; font-size: 13px; color: var(--accent); }
+/* Small red text: --accent-text (4.9:1 on the modal in both themes), not --accent (4.1:1 light, 4.4:1 dark). */
+.htb-terminal-error { min-height: 18px; margin: 0; font-size: 13px; color: var(--accent-text); }
 /* Accès direct : bouton secondaire plein (le bouton principal reste « Valider »). */
 .htb-terminal-fast {
   align-self: flex-start;
@@ -504,7 +519,7 @@ html.light .htb-terminal-modal { --htb-accent: #0a8a68; }
 }
 .htb-terminal-form > .htb-terminal-fast:hover,
 .htb-terminal-form > .htb-terminal-fast:focus-visible { background: none; color: var(--ink); }
-.htb-terminal-saved { margin: 0; font-family: var(--mono); color: var(--htb-accent); }
+.htb-terminal-saved { margin: 0; font-family: var(--mono); color: var(--htb-accent-text); }
 .htb-terminal-continue { align-self: flex-start; }
 
 /* Hall of Fame: Top 10, inside the granted state. */

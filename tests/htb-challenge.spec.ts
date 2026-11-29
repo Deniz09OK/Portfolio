@@ -165,7 +165,7 @@ test.describe('HTB invite-code challenge (fr)', () => {
     })
   }
 
-  test('the console riddle leads to the real code, which unlocks every box and opens the one that was clicked', async ({ page }) => {
+  test('the console riddle leads to the real code, which unlocks every box and opens the one that was clicked', async ({ page, isMobile }) => {
     const apiCalls = watchScoreboardCalls(page)
     const errors = await openLocked(page, '/')
     await firstCard(page).click()
@@ -175,7 +175,8 @@ test.describe('HTB invite-code challenge (fr)', () => {
     // A wrong guess is rejected and never unlocks anything.
     await dialog.locator('#htbCode').fill('HTB-WRONG-CODE-0000')
     await dialog.getByRole('button', { name: t.submit }).click()
-    await expect(dialog.locator('#htbCodeError')).toHaveText(t.invalidCode)
+    // On mobile the message points to the direct-access button: there is no console to re-read the hint in.
+    await expect(dialog.locator('#htbCodeError')).toHaveText(isMobile ? t.invalidCodeMobile : t.invalidCode)
 
     // Solved the way a visitor actually would: in the real browser console, never through the UI. Each
     // page.evaluate below must cast `window` inline — Playwright serialises the callback and runs it in the
