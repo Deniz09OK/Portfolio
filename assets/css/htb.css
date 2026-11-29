@@ -527,6 +527,32 @@ html.light .htb-terminal-modal {
 .htb-terminal-saved { margin: 0; font-family: var(--mono); color: var(--htb-accent-text); }
 .htb-terminal-continue { align-self: flex-start; }
 
+/* Lot 4: personal best, solved without the timer (D2) and « Copier mon temps » (S2). */
+.htb-terminal-best {
+  margin: -8px 0 0;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.htb-terminal-best.is-new { color: var(--htb-accent-text); }
+.htb-terminal-notime { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.htb-terminal-share { display: flex; flex-direction: column; gap: 8px; }
+.htb-terminal-copy-status { min-height: 18px; margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
+.htb-terminal-share-text {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  resize: none;
+}
+.htb-terminal-share-text:focus-visible { outline: 2px solid var(--htb-accent); outline-offset: 2px; }
+/* The text wraps on about 5 lines on a phone: the whole of it stays visible without scrolling the field. */
+@media (max-width: 920px) { .htb-terminal-share-text { min-height: 8.5em; } }
+
 /* Hall of Fame: Top 10, inside the granted state. */
 .htb-scoreboard-wrap { margin-top: 8px; }
 .htb-scoreboard-offline { margin: 8px 0 0; padding: 12px 0; font-size: 13px; color: var(--muted); }

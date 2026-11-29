@@ -14,6 +14,12 @@ const notes = computed(() => content.value.htb.notes)
 const challenge = computed(() => content.value.htb.challenge)
 
 const { unlocked, reset } = useHtbUnlock()
+// D14 : le reset remet aussi le chrono à zéro, sinon un HTB.* tapé avant le clic faisait repartir l'énigme suivante
+// avec du temps déjà écoulé. Le record perso, lui, est gardé : il sert justement à rejouer.
+function resetChallenge() {
+  reset()
+  resetHtbTimer()
+}
 // The button name comes from the same key as the button in the terminal (fastUnlock): the two cannot drift apart.
 const intro = computed(() => challenge.value.intro.replace('{fastUnlock}', challenge.value.fastUnlock))
 
@@ -92,7 +98,7 @@ const sections = computed<(CaseStudySection | CaseStudyListSection)[]>(() => {
       <span class="htb-pwned-badge">{{ challenge.pwnedBadge }}</span>
     </p>
     <!-- The arrow is decorative: kept out of the button's accessible name. -->
-    <button type="button" class="htb-challenge-reset" @click="reset"><span aria-hidden="true">↺ </span>{{ challenge.resetButton }}</button>
+    <button type="button" class="htb-challenge-reset" @click="resetChallenge"><span aria-hidden="true">↺ </span>{{ challenge.resetButton }}</button>
 
     <ul v-reveal class="htb-notes-grid">
       <li v-for="(n, i) in notes.notes" :key="n.id">

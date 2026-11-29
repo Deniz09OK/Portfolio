@@ -18,6 +18,9 @@ const HINT_PLAIN = 'Call HTB.generateCode() to get your access code.'
 const CODE_BASE64 = 'SFRCLURFTklaLVBXTjNELTIwMjc='
 
 export default defineNuxtPlugin(() => {
+  // D1 : un chrono lancé avant un rechargement de l'onglet reprend là où il en était.
+  restoreHtbTimer()
+
   function help() {
     markHtbStarted()
     console.log('%cHTB ACCESS TERMINAL', 'color:#00D9A3;font-family:monospace;font-weight:700;font-size:14px')
