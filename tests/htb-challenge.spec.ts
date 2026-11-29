@@ -158,10 +158,23 @@ test.describe('HTB invite-code challenge (fr)', () => {
       await expect(page.locator('.htb-pwned-badge')).toBeVisible()
       await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveCount(0)
 
-      // Reset locks the notes again and the line comes back.
+      // Reset locks the notes again and the line comes back, visible: the htb-unlocked class of <html> is gone too.
       await page.getByRole('button', { name: c.resetButton }).click()
       await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveText(expected)
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toBeVisible()
+      await expect(page.locator('html')).not.toHaveClass(/\bhtb-unlocked\b/)
       expect(errors).toEqual([])
+    })
+
+    test(`already unlocked: the line is hidden before hydration, no flash on reload (${lang})`, async ({ page }) => {
+      // The prerendered HTML is the locked state. Blocking Nuxt's scripts leaves only that HTML and the inline
+      // <head> script: what a visitor sees before hydration. The line is in the DOM but must not be displayed.
+      await page.route('**/_nuxt/**/*.js', (route) => route.abort())
+      await page.context().addCookies([{ name: 'htb_unlocked', value: 'true', url: 'http://localhost:4173' }])
+      await page.goto(path)
+      await expect(page.locator('html')).toHaveClass(/\bhtb-unlocked\b/)
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveCount(1)
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toBeHidden()
     })
   }
 

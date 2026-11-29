@@ -1,13 +1,19 @@
 import { pad } from '~/shared/format'
 
 /**
- * État du challenge d'invitation des notes HTB : un cookie pour l'accès débloqué (persistant, lu côté serveur pour
- * éviter tout flash de contenu verrouillé au chargement) et un état partagé pour le chronomètre de speedrun, démarré
+ * État du challenge d'invitation des notes HTB : un cookie pour l'accès débloqué (persistant ; le site est généré
+ * en statique, donc aucun serveur ne le lit : le script du <head> dans nuxt.config.ts pose la classe `htb-unlocked`
+ * sur <html> avant le premier affichage) et un état partagé pour le chronomètre de speedrun, démarré
  * par l'énigme console (plugins/htb-console.client.ts) et lu/arrêté par la modale terminal (HtbTerminalModal.vue).
  */
 
 const UNLOCK_COOKIE = 'htb_unlocked'
 const UNLOCK_MAX_AGE = 60 * 60 * 24 * 365 // 1 an
+
+/** Keeps the `htb-unlocked` class of <html> (set before first paint, see nuxt.config.ts) in line with the cookie. */
+function syncUnlockClass(unlocked: boolean) {
+  document.documentElement.classList.toggle('htb-unlocked', unlocked)
+}
 
 export function useHtbUnlock() {
   // Boolean, not the string '1': useCookie decodes the raw cookie text with destr, which would otherwise turn
@@ -18,7 +24,10 @@ export function useHtbUnlock() {
   // the clicked note). refreshCookie forces every such ref to re-read the browser cookie that was just written.
   function set(value: true | null) {
     cookie.value = value
-    if (import.meta.client) refreshCookie(UNLOCK_COOKIE)
+    if (import.meta.client) {
+      refreshCookie(UNLOCK_COOKIE)
+      syncUnlockClass(value === true)
+    }
   }
   return {
     unlocked: computed(() => cookie.value === true),
