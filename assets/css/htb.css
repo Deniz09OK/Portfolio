@@ -313,8 +313,11 @@
 .htb-notes-label { display: block; margin-bottom: 8px; }
 .htb-notes-title { font: inherit; max-width: 62ch; }
 .htb-notes-intro { margin-top: 8px; max-width: 62ch; font-size: 15px; color: var(--ink-soft); }
-/* Set before first paint by the head script in nuxt.config.ts: no intro line flashing in before hydration. */
-html.htb-unlocked .htb-notes-intro { display: none; }
+/* Locked or unlocked view, from the htb-unlocked class of <html> (set before first paint by the head script in
+   nuxt.config.ts): nothing appears, disappears or moves the cards at hydration. */
+html.htb-unlocked .htb-notes-intro,
+html:not(.htb-unlocked) .htb-pwned-badge,
+html:not(.htb-unlocked) .htb-challenge-reset { display: none; }
 .htb-notes-credit { margin-top: 6px; font-size: 13px; color: var(--muted); }
 .htb-notes-grid {
   list-style: none;

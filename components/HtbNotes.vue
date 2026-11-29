@@ -65,17 +65,16 @@ const sections = computed<(CaseStudySection | CaseStudyListSection)[]>(() => {
   <section id="htb-notes" class="htb-notes" aria-labelledby="htbNotesTitle" data-allow-mismatch="children">
     <span class="htb-box-title htb-notes-label">{{ notes.label }}</span>
     <h3 id="htbNotesTitle" class="display-sub htb-notes-title">{{ notes.title }}</h3>
-    <!-- Only while locked: same cookie-dependent case as the credit line below (see data-allow-mismatch). -->
-    <p v-if="!unlocked" class="htb-notes-intro">{{ intro }}</p>
-    <!-- unlocked depends on a cookie: on this prerendered (not per-visit SSR) site, a returning visitor's real
-         cookie only exists client-side, so these two elements legitimately differ from the always-locked
-         prerendered HTML. data-allow-mismatch (Vue 3.5+) tells the hydration diff that's expected, instead of
-         logging a console warning for something that isn't a bug. -->
-    <p class="htb-notes-credit" data-allow-mismatch="children">
+    <!-- The intro line (locked), the Pwned chip and the reset button (unlocked) are always rendered: the prerendered
+         HTML cannot know the visitor's cookie, so a v-if would add or remove them at hydration and move the cards.
+         Which ones show is decided in CSS by the htb-unlocked class of <html>, set before first paint by the head
+         script in nuxt.config.ts and kept in line with the cookie by useHtbUnlock (assets/css/htb.css). -->
+    <p class="htb-notes-intro">{{ intro }}</p>
+    <p class="htb-notes-credit">
       {{ notes.credit }}
-      <span v-if="unlocked" class="htb-pwned-badge">{{ challenge.pwnedBadge }}</span>
+      <span class="htb-pwned-badge">{{ challenge.pwnedBadge }}</span>
     </p>
-    <button v-if="unlocked" type="button" class="htb-challenge-reset" @click="reset">{{ challenge.resetButton }}</button>
+    <button type="button" class="htb-challenge-reset" @click="reset">{{ challenge.resetButton }}</button>
 
     <ul v-reveal class="htb-notes-grid">
       <li v-for="(n, i) in notes.notes" :key="n.id">

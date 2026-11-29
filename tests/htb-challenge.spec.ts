@@ -156,7 +156,7 @@ test.describe('HTB invite-code challenge (fr)', () => {
       await page.context().addCookies([{ name: 'htb_unlocked', value: 'true', url: 'http://localhost:4173' }])
       await openLocked(page, path)
       await expect(page.locator('.htb-pwned-badge')).toBeVisible()
-      await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveCount(0)
+      await expect(page.locator('#htb-notes .htb-notes-intro')).toBeHidden()
 
       // Reset locks the notes again and the line comes back, visible: the htb-unlocked class of <html> is gone too.
       await page.getByRole('button', { name: c.resetButton }).click()
@@ -168,13 +168,31 @@ test.describe('HTB invite-code challenge (fr)', () => {
 
     test(`already unlocked: the line is hidden before hydration, no flash on reload (${lang})`, async ({ page }) => {
       // The prerendered HTML is the locked state. Blocking Nuxt's scripts leaves only that HTML and the inline
-      // <head> script: what a visitor sees before hydration. The line is in the DOM but must not be displayed.
+      // <head> script: what a visitor sees before hydration. It must already be the unlocked view: the line is in
+      // the DOM but hidden, the Pwned chip and the reset button are shown (nothing moves the cards at hydration).
       await page.route('**/_nuxt/**/*.js', (route) => route.abort())
       await page.context().addCookies([{ name: 'htb_unlocked', value: 'true', url: 'http://localhost:4173' }])
       await page.goto(path)
       await expect(page.locator('html')).toHaveClass(/\bhtb-unlocked\b/)
       await expect(page.locator('#htb-notes .htb-notes-intro')).toHaveCount(1)
       await expect(page.locator('#htb-notes .htb-notes-intro')).toBeHidden()
+      await expect(page.locator('.htb-pwned-badge')).toBeVisible()
+      await expect(page.locator('.htb-challenge-reset')).toBeVisible()
+
+      // Same page once hydrated: the cards have not moved relative to the section title. offsetTop ignores the
+      // translateY of the reveal animation, which only exists once JS runs and is not a layout change.
+      const offset = () =>
+        page.evaluate(async () => {
+          await document.fonts.ready
+          const title = document.getElementById('htbNotesTitle') as HTMLElement
+          const grid = document.querySelector('#htb-notes .htb-notes-grid') as HTMLElement
+          return grid.offsetTop - title.offsetTop
+        })
+      const before = await offset()
+      await page.unroute('**/_nuxt/**/*.js')
+      await page.goto(path)
+      await expect(page.locator('html')).toHaveClass(/\bjs-ready\b/)
+      expect(await offset()).toBe(before)
     })
   }
 
@@ -246,7 +264,7 @@ test.describe('HTB invite-code challenge (fr)', () => {
     await expect(page.locator('.htb-pwned-badge')).toBeVisible()
 
     await page.getByRole('button', { name: t.resetButton }).click()
-    await expect(page.locator('.htb-pwned-badge')).toHaveCount(0)
+    await expect(page.locator('.htb-pwned-badge')).toBeHidden()
     await firstCard(page).click()
     await expect(page.getByRole('dialog', { name: t.restrictedTitle, exact: true })).toBeVisible()
     expect(errors).toEqual([])
