@@ -5,6 +5,7 @@ import { portfolio } from '../data/portfolio'
 // Accessibility of the HTB invite-code challenge (see tests/htb-challenge.spec.ts for its behaviour):
 // - D10: WCAG A/AA in both themes and all three languages, on the terminal (restricted and granted states) and on
 //   the unlocked notes section (Pwned chip, reset button). Dark mode had no violation, light mode did.
+//   The terminal is also checked with the "invalid code" message shown (red small text, 4.5:1 in both themes).
 // - D9: the running chrono is not a live region; the final time is announced once.
 // - D11: closing a note opened from the terminal gives the focus back to the card that was clicked.
 
@@ -65,6 +66,14 @@ test.describe('HTB challenge : axe (WCAG A/AA)', () => {
         await firstCard(page).click()
         await settled(page)
         expect(await violations(page, '.htb-terminal-modal'), 'restricted').toEqual([])
+
+        // The error message only exists after a wrong code: without this step axe never sees its colour.
+        const t = portfolio[lang].htb.challenge
+        const dialog = page.getByRole('dialog', { name: t.restrictedTitle, exact: true })
+        await dialog.locator('#htbCode').fill('HTB-AAAA-BBBB-CCCC')
+        await dialog.getByRole('button', { name: t.submit }).click()
+        await expect(dialog.locator('#htbCodeError')).not.toBeEmpty()
+        expect(await violations(page, '.htb-terminal-modal'), 'invalid code').toEqual([])
 
         await solve(page, lang)
         await settled(page)

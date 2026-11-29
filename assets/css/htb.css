@@ -484,7 +484,8 @@ html.light .htb-terminal-modal {
 .htb-terminal-submit:hover { opacity: 0.85; }
 .htb-terminal-submit:disabled { opacity: 0.5; cursor: default; }
 .htb-terminal-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.htb-terminal-error { min-height: 18px; margin: 0; font-size: 13px; color: var(--accent); }
+/* Small red text: --accent-text (4.9:1 on the modal in both themes), not --accent (4.1:1 light, 4.4:1 dark). */
+.htb-terminal-error { min-height: 18px; margin: 0; font-size: 13px; color: var(--accent-text); }
 /* Accès direct : bouton secondaire plein (le bouton principal reste « Valider »). */
 .htb-terminal-fast {
   align-self: flex-start;
