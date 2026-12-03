@@ -1,14 +1,35 @@
 {
-  "updatedAt": "2026-11-28T20:14:14.456Z",
+  "updatedAt": "2026-12-03T15:07:35.886Z",
   "profile": {
     "name": "Sorouto",
-    "systemOwns": 16,
-    "userOwns": 17,
+    "systemOwns": 19,
+    "userOwns": 20,
     "bloods": 0,
     "respects": 0,
     "url": "https://app.hackthebox.com/users/4005432"
   },
   "boxes": [
+    {
+      "name": "Paperwork",
+      "difficulty": "Easy",
+      "os": "Linux",
+      "solved": "root",
+      "solvedAt": "2026-12-03T14:06:12.000Z"
+    },
+    {
+      "name": "Stream",
+      "difficulty": "Medium",
+      "os": "Linux",
+      "solved": "root",
+      "solvedAt": "2026-12-03T09:56:04.000Z"
+    },
+    {
+      "name": "Connected",
+      "difficulty": "Easy",
+      "os": "Linux",
+      "solved": "root",
+      "solvedAt": "2026-12-02T13:50:54.000Z"
+    },
     {
       "name": "Bedside",
       "difficulty": "Medium",
