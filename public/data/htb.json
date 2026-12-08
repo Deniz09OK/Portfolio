@@ -1,14 +1,21 @@
 {
-  "updatedAt": "2026-12-03T15:07:35.886Z",
+  "updatedAt": "2026-12-08T02:13:09.087Z",
   "profile": {
     "name": "Sorouto",
-    "systemOwns": 19,
-    "userOwns": 20,
+    "systemOwns": 20,
+    "userOwns": 21,
     "bloods": 0,
     "respects": 0,
     "url": "https://app.hackthebox.com/users/4005432"
   },
   "boxes": [
+    {
+      "name": "Spindle",
+      "difficulty": "Easy",
+      "os": "Linux",
+      "solved": "root",
+      "solvedAt": "2026-12-07T10:54:49.000Z"
+    },
     {
       "name": "Paperwork",
       "difficulty": "Easy",
