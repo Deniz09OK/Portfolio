@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-08T02:13:09.087Z",
+  "updatedAt": "2026-12-09T11:36:48.346Z",
   "profile": {
     "name": "Sorouto",
     "systemOwns": 20,
-    "userOwns": 21,
+    "userOwns": 22,
     "bloods": 0,
     "respects": 0,
     "url": "https://app.hackthebox.com/users/4005432"
@@ -148,6 +148,13 @@
       "os": "Linux",
       "solved": "root",
       "solvedAt": "2026-09-25T17:46:30.000Z"
+    },
+    {
+      "name": "DanglingTree",
+      "difficulty": "Medium",
+      "os": "Windows",
+      "solved": "user",
+      "solvedAt": null
     },
     {
       "name": "Layover",
