@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T11:36:48.346Z",
+  "updatedAt": "2026-12-10T10:52:17.147Z",
   "profile": {
     "name": "Sorouto",
     "systemOwns": 20,
@@ -164,5 +164,20 @@
       "solvedAt": null
     }
   ],
-  "season": null
+  "season": {
+    "id": 21,
+    "name": "Season 12",
+    "endsAt": "2026-11-28T19:00:01.000Z",
+    "ended": true,
+    "league": "Ruby",
+    "rank": 1963,
+    "totalPlayers": 6672,
+    "points": 290,
+    "nextLeague": null,
+    "flags": {
+      "obtained": 9,
+      "total": 18
+    },
+    "bloods": 0
+  }
 }
