@@ -69,6 +69,7 @@ for (const [label, edit] of [
   ['points de saison', (n) => { n.season.points = 160 }],
   ['ligue', (n) => { n.season.league = 'Ruby'; n.season.nextLeague = 'Platinum' }],
   ['nouvelle saison', (n) => { n.season.id = 22; n.season.name = 'Season 13' }],
+  ['fin de saison', (n) => { n.season.ended = true; n.season.nextLeague = null }],
   ['bloods du profil', (n) => { n.profile.bloods = 1 }],
   ['machines root du profil', (n) => { n.profile.systemOwns = 11 }],
   ['machines user du profil', (n) => { n.profile.userOwns = 12 }],

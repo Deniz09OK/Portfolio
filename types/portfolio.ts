@@ -230,8 +230,12 @@ export interface HtbContent {
     boxes: string
     bloods: string
     season: string
+    /** Replaces `season` between two seasons, when the card shows the last one. */
+    seasonEnded: string
     seasonFlags: string
     nextLeague: string
+    /** Shown instead of the next league once the season is over. */
+    seasonFinal: string
     latest: string
     boxesTitle: string
     inProgress: string
