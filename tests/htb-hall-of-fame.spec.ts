@@ -1,10 +1,23 @@
+import { readFileSync } from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
 import { portfolio } from '../data/portfolio'
+import { HALL_OF_FAME_SIZE, sanitizeEntries } from '../shared/htb-scoreboard'
 
 // Lot 5 of the HTB challenge audit: the Hall of Fame without a server. The leaderboard is public/data/hall-of-fame.json,
 // written by .github/workflows/hall-of-fame.yml from approved GitHub issues; the site shows it and links to the issue
 // form with the time pre-filled. The rules themselves (pseudo, time, merge) are unit-tested in tests/htb-scoreboard.unit.mjs.
-// The build used here starts from an empty leaderboard: the empty state is what is checked.
+// The expected leaderboard is read from the published file (the build is made from it): empty state or table rows.
+
+/** Top of the published leaderboard, as the site must show it. */
+const TOP = sanitizeEntries(JSON.parse(readFileSync(new URL('../public/data/hall-of-fame.json', import.meta.url), 'utf8'))).slice(
+  0,
+  HALL_OF_FAME_SIZE,
+)
+const fmt = (ms: number) => {
+  const c = Math.floor(ms / 10)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(c / 6000))}:${pad(Math.floor((c % 6000) / 100))}.${pad(c % 100)}`
+}
 
 const PAGES = [
   ['/', 'fr'],
@@ -40,14 +53,24 @@ async function solve(page: Page, lang: Lang, withTimer: boolean) {
 
 test.describe('HTB challenge : Hall of Fame without a server', () => {
   for (const [path, lang] of PAGES) {
-    test(`the Hall of Fame is under the note cards, for everyone, with its empty state (${lang})`, async ({ page }) => {
+    test(`the Hall of Fame is under the note cards, for everyone, and shows the published leaderboard (${lang})`, async ({ page }) => {
       const t = challenge(lang)
       const errors = await open(page, path)
       const hof = page.locator('#htb-notes .htb-notes-hof')
       await expect(hof.getByRole('heading', { name: t.scoreboardTitle, exact: true })).toBeVisible()
       await expect(hof.locator('.htb-scoreboard-intro')).toHaveText(t.hallOfFameIntro)
-      await expect(hof.locator('.htb-scoreboard-empty')).toHaveText(t.hallOfFameEmpty)
-      await expect(hof.locator('table')).toHaveCount(0)
+      // The real file: it grows with every approved issue, so the test follows it instead of assuming it is empty.
+      if (TOP.length === 0) {
+        await expect(hof.locator('.htb-scoreboard-empty')).toHaveText(t.hallOfFameEmpty)
+        await expect(hof.locator('table')).toHaveCount(0)
+      } else {
+        await expect(hof.locator('.htb-scoreboard-empty')).toHaveCount(0)
+        const rows = hof.locator('tbody tr')
+        await expect(rows).toHaveCount(TOP.length)
+        for (const [i, e] of TOP.entries()) {
+          await expect(rows.nth(i).locator('td')).toHaveText([String(i + 1), e.pseudo, fmt(e.timeMs), /.+/])
+        }
+      }
 
       // Still there once the challenge is solved.
       await page.context().addCookies([{ name: 'htb_unlocked', value: 'true', url: 'http://localhost:4173' }])
