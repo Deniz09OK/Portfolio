@@ -21,6 +21,8 @@ interface HtbData {
   boxes: HtbBox[]
   season: {
     name: string
+    /** Absent from files written before it existed: read as a season in progress. */
+    ended?: boolean
     league: string
     rank: number
     totalPlayers: number
@@ -207,7 +209,7 @@ const seasonPct = computed(() => {
           </li>
           <li v-if="season" class="htb-band-cell htb-band-season">
             <span class="htb-band-k">
-              {{ t.season }} · {{ season.name }}
+              {{ season.ended ? t.seasonEnded : t.season }} · {{ season.name }}
               <span class="htb-league">{{ season.league }}</span>
             </span>
             <span class="htb-season-flags">
@@ -225,7 +227,7 @@ const seasonPct = computed(() => {
               <span class="htb-meter-fill" :style="{ width: `${seasonPct}%` }"></span>
             </span>
             <span class="htb-band-sub">
-              {{ t.points }} {{ num(season.points) }}<template v-if="season.nextLeague"> · {{ t.nextLeague }} {{ season.nextLeague }}</template>
+              {{ t.points }} {{ num(season.points) }}<template v-if="season.ended"> · {{ t.seasonFinal }}</template><template v-else-if="season.nextLeague"> · {{ t.nextLeague }} {{ season.nextLeague }}</template>
             </span>
           </li>
         </ul>

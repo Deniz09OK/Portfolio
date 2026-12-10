@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { hasMeaningfulChange } from './htb-compare.mjs'
 import { tokenShapeError } from './htb-token.mjs'
 import { publicProfile } from './htb-profile.mjs'
+import { pickSeason, publicSeason } from './htb-season.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'public', 'data', 'htb.json')
@@ -180,21 +181,18 @@ async function fetchMachines() {
 
 async function fetchSeason() {
   const { data: seasons } = await get('/season/list')
-  const current = seasons.find((s) => s.active)
-  if (!current) return null
-  const { data: r } = await get(`/season/user/rank/${current.id}`)
-  return {
-    id: current.id,
-    name: current.name,
-    endsAt: current.end_date ? new Date(current.end_date).toISOString() : null,
-    league: r.league,
-    rank: r.rank,
-    totalPlayers: r.total_ranks,
-    points: r.total_season_points,
-    nextLeague: r.next_rank?.title ?? null,
-    flags: r.total_season_flags,
-    bloods: r.total_season_bloods ?? 0,
+  // Entre deux saisons, aucune n'est active : la dernière commencée est publiée comme terminée.
+  const picked = pickSeason(seasons)
+  if (!picked) return null
+  let rank
+  try {
+    rank = (await get(`/season/user/rank/${picked.season.id}`)).data
+  } catch (e) {
+    // « No results for this season » : le profil n'a pas joué cette saison, il n'y a rien à afficher.
+    if (e.status === 404 && !e.html) return null
+    throw e
   }
+  return publicSeason(picked.season, picked.ended, rank)
 }
 
 function readPrevious() {

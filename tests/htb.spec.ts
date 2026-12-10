@@ -71,6 +71,44 @@ test('lists the rooted boxes only in the table and the others under "in progress
   await expect(page.locator('#htb .htb-row .htb-flag')).toHaveCount(0)
 })
 
+interface Season {
+  name: string
+  ended?: boolean
+  league: string
+  points: number
+  nextLeague: string | null
+  flags: { obtained: number; total: number }
+}
+const season: Season | null = JSON.parse(readFileSync(join(process.cwd(), 'public', 'data', 'htb.json'), 'utf8')).season
+
+test.describe('HTB season card', () => {
+  for (const [path, lang] of [['/', 'fr'], ['/en/', 'en'], ['/tr/', 'tr']] as const) {
+    test(`follows the published season: in progress, ended or none (${lang})`, async ({ page }) => {
+      const t = portfolio[lang].htb.labels
+      await page.goto(path)
+      await page.locator('#htb').scrollIntoViewIfNeeded()
+      const card = page.locator('#htb .htb-band-season')
+      if (!season) {
+        await expect(card).toHaveCount(0)
+        return
+      }
+      // Between two seasons, the last one stays with its final standing instead of a league to reach.
+      await expect(card.locator('.htb-band-k')).toContainText(`${season.ended ? t.seasonEnded : t.season} · ${season.name}`)
+      await expect(card.locator('.htb-league')).toHaveText(season.league)
+      await expect(card.locator('.htb-season-flags-v')).toHaveText(String(season.flags.obtained))
+      await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(season.flags.obtained))
+      const sub = card.locator('.htb-band-sub')
+      if (season.ended) {
+        await expect(sub).toContainText(t.seasonFinal)
+        await expect(sub).not.toContainText(t.nextLeague)
+      } else {
+        await expect(sub).not.toContainText(t.seasonFinal)
+        if (season.nextLeague) await expect(sub).toContainText(`${t.nextLeague} ${season.nextLeague}`)
+      }
+    })
+  }
+})
+
 const unique = (values: string[]) => [...new Set(values)]
 const systems = unique(rooted.map((b) => b.os))
 const levels = unique(rooted.map((b) => b.difficulty))
