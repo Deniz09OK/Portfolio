@@ -1,14 +1,21 @@
 {
-  "updatedAt": "2026-12-10T10:52:17.147Z",
+  "updatedAt": "2026-12-11T05:57:22.994Z",
   "profile": {
     "name": "Sorouto",
-    "systemOwns": 20,
+    "systemOwns": 21,
     "userOwns": 22,
     "bloods": 0,
     "respects": 0,
     "url": "https://app.hackthebox.com/users/4005432"
   },
   "boxes": [
+    {
+      "name": "DanglingTree",
+      "difficulty": "Medium",
+      "os": "Windows",
+      "solved": "root",
+      "solvedAt": "2026-12-10T14:17:28.000Z"
+    },
     {
       "name": "Spindle",
       "difficulty": "Easy",
@@ -148,13 +155,6 @@
       "os": "Linux",
       "solved": "root",
       "solvedAt": "2026-09-25T17:46:30.000Z"
-    },
-    {
-      "name": "DanglingTree",
-      "difficulty": "Medium",
-      "os": "Windows",
-      "solved": "user",
-      "solvedAt": null
     },
     {
       "name": "Layover",
