@@ -1,14 +1,21 @@
 {
-  "updatedAt": "2026-12-13T04:36:34.204Z",
+  "updatedAt": "2026-12-15T10:08:33.170Z",
   "profile": {
     "name": "Sorouto",
-    "systemOwns": 22,
-    "userOwns": 23,
+    "systemOwns": 23,
+    "userOwns": 24,
     "bloods": 0,
     "respects": 0,
     "url": "https://app.hackthebox.com/users/4005432"
   },
   "boxes": [
+    {
+      "name": "Darkness",
+      "difficulty": "Easy",
+      "os": "Windows",
+      "solved": "root",
+      "solvedAt": "2026-12-14T11:40:50.000Z"
+    },
     {
       "name": "DarkTrust",
       "difficulty": "Medium",
