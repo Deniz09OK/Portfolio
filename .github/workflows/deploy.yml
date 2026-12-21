@@ -68,7 +68,7 @@ jobs:
       # included, so that the check below catches a regression (e.g. an action update) before it reaches main;
       # only the deploy job, still limited to main, publishes it.
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: .output/public
           # Depuis la v4, l'action exclut les fichiers et dossiers cachés : sans cette option, .well-known/
